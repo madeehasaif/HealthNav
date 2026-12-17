@@ -1,0 +1,16 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}Reviews — HealthNav Admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Reviews</h1><p>Monitor patient reviews and handle reports.</p></div>
+<div class="tabs">{% for v, l, n in tabs %}<a class="tab {% if flt == v %}active{% endif %}" href="?filter={{ v }}">{{ l }}<span class="n">{{ n }}</span></a>{% endfor %}</div>
+<div class="card">{% for r in page %}
+  <div class="review"><div class="row between"><div class="row"><strong>{{ r.target_name }}</strong>{% stars r.rating 14 %}{% if r.is_hidden %}<span class="pill red">Hidden</span>{% endif %}{% if r.is_reported %}<span class="pill orange">{% icon 'flag' 12 %} Reported</span>{% endif %}</div><span class="muted small">{{ r.created_at|date:"d M Y" }}</span></div>
+    <div class="small muted">by {{ r.patient.full_name }}</div>{% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+    {% if r.is_reported %}<div class="alert error" style="margin:8px 0"><span><strong>Report from {{ r.reported_by.full_name|default:"a user" }}:</strong> {{ r.report_reason }}</span></div>{% endif %}
+    <div class="row" style="gap:8px">
+      {% if r.is_reported %}<form class="inline-form" method="post" action="{% url 'adminportal:review_dismiss' r.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-outline btn-sm" type="submit">Dismiss report</button></form>{% endif %}
+      {% if r.is_hidden %}<form class="inline-form" method="post" action="{% url 'adminportal:review_restore' r.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-outline btn-sm" type="submit">Restore</button></form>
+      {% else %}<form class="inline-form" method="post" action="{% url 'adminportal:review_hide' r.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-danger btn-sm" type="submit" data-confirm="Hide this review from the public?">Hide review</button></form>{% endif %}</div></div>
+{% empty %}<div class="empty"><strong>No reviews in this view</strong></div>{% endfor %}
+{% include 'partials/pagination.html' %}</div>
+{% endblock %}

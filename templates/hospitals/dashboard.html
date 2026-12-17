@@ -1,0 +1,26 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}Hospital Dashboard — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Hospital Dashboard</h1><p>Manage your hospital information and services</p></div>
+<div class="stat-grid">
+  <a class="stat" href="{% url 'hospital:doctors' %}"><div class="stat-ic blue">{% icon 'users' 22 %}</div><div class="stat-num">{{ total_doctors }}</div><div class="stat-label">Total Doctors</div></a>
+  <a class="stat" href="{% url 'hospital:departments' %}"><div class="stat-ic green">{% icon 'grid' 22 %}</div><div class="stat-num">{{ department_count }}</div><div class="stat-label">Departments</div></a>
+  <a class="stat" href="{% url 'hospital:services' %}"><div class="stat-ic purple">{% icon 'briefcase' 22 %}</div><div class="stat-num">{{ service_count }}</div><div class="stat-label">Services</div></a>
+  <a class="stat" href="{% url 'hospital:affiliations' %}"><div class="stat-ic orange">{% icon 'clock' 22 %}</div><div class="stat-num">{{ pending_count }}</div><div class="stat-label">Pending Requests</div></a>
+</div>
+<div class="split even">
+  <div class="card"><div class="card-title">Service &amp; Consultation Fees <a class="link-arrow" href="{% url 'hospital:services' %}">View All {% icon 'arrow' 14 %}</a></div>
+    {% if fees %}<table class="table"><thead><tr><th>Service</th><th class="right">Fee (₹)</th></tr></thead><tbody>{% for f in fees %}<tr><td>{{ f.service.name }}</td><td class="num">{{ f.price|floatformat:"0" }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<div class="empty"><strong>No services yet</strong><a href="{% url 'hospital:services' %}">Add your first service</a></div>{% endif %}</div>
+  <div class="card"><div class="card-title">Recent Affiliation Requests <a class="link-arrow" href="{% url 'hospital:affiliations' %}">View All {% icon 'arrow' 14 %}</a></div>
+    <div class="list">{% for a in recent_requests %}<div class="list-row"><span class="mini-avatar">{% icon 'user' 18 %}</span><div class="grow"><strong>Dr. {{ a.doctor.name }}</strong><div class="meta">Applied on {{ a.applied_at|date:"d M Y" }}</div></div><span class="pill {{ a.status|pill }}">{{ a.get_status_display }}</span></div>
+    {% empty %}<div class="empty"><strong>No requests yet</strong>Doctors who choose your hospital will appear here.</div>{% endfor %}</div></div>
+</div>
+<div class="split even mt">
+  <div class="card"><div class="card-title">Hospital information <a class="link-arrow" href="{% url 'hospital:profile' %}">Edit {% icon 'edit' 14 %}</a></div>
+    <dl class="kv"><dt>Name</dt><dd>{{ hospital.name }}</dd><dt>Location</dt><dd>{{ hospital.city }}, {{ hospital.state }}</dd><dt>Contact</dt><dd>{{ hospital.phone }} · {{ hospital.email }}</dd><dt>License</dt><dd>{{ hospital.license_number }}</dd><dt>Status</dt><dd><span class="pill green">Verified</span></dd><dt>Visibility</dt><dd><span class="pill {% if hospital.operational_status == 'ACTIVE' %}green{% else %}red{% endif %}">{{ hospital.get_operational_status_display }}</span>{% if hospital.operational_status != 'ACTIVE' %} <span class="muted small">Hidden from patients by the administrator</span>{% endif %}</dd></dl></div>
+  <div class="card"><div class="card-title">Notifications</div>
+    {% for n in notifications %}<div class="list-row" style="margin-bottom:8px"><span class="mini-avatar">{% icon 'bell' 16 %}</span><div class="grow small">{{ n.message }}<div class="meta">{{ n.created_at|timesince }} ago</div></div></div>{% empty %}<div class="empty">No notifications.</div>{% endfor %}</div>
+</div>
+<div class="banner-brand mt-lg"><div class="row" style="gap:12px">{% logo 36 %}<div><strong style="font-size:18px">HealthNav</strong><div class="small">Better Healthcare. Together.</div></div></div>{% icon 'activity' 56 'muted' %}</div>
+{% endblock %}

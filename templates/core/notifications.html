@@ -1,0 +1,10 @@
+{% extends layout_base %}{% load hn %}
+{% block title %}Notifications — HealthNav{% endblock %}
+{% block content %}
+<div class="{% if layout_base == 'base.html' %}container public-main{% endif %}">
+<div class="page-head"><h1>Notifications</h1><p>Updates about approvals and requests.</p></div>
+<div class="card">{% for n in items %}
+  <div class="list-row" style="margin-bottom:8px"><span class="mini-avatar">{% icon 'bell' 18 %}</span><div class="grow">{% if n.link %}<a href="{{ n.link }}">{{ n.message }}</a>{% else %}{{ n.message }}{% endif %}<div class="meta">{{ n.created_at|timesince }} ago</div></div></div>
+{% empty %}<div class="empty"><strong>No notifications yet</strong>You’ll see approvals and requests here.</div>{% endfor %}</div>
+</div>
+{% endblock %}

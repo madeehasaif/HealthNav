@@ -1,0 +1,18 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}Administrator Dashboard — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Administrator Dashboard</h1><p>Platform overview and hospital verification</p></div>
+<div class="stat-grid six">
+  <a class="stat" href="{% url 'adminportal:hospital_requests' %}?status=APPROVED"><div class="stat-ic blue">{% icon 'hospital' 22 %}</div><div class="stat-num">{{ total }}</div><div class="stat-label">Total Hospitals</div></a>
+  <a class="stat" href="{% url 'adminportal:hospitals' %}"><div class="stat-ic green">{% icon 'shield' 22 %}</div><div class="stat-num">{{ approved }}</div><div class="stat-label">Approved Hospitals</div></a>
+  <a class="stat" href="{% url 'adminportal:hospital_requests' %}"><div class="stat-ic orange">{% icon 'clock' 22 %}</div><div class="stat-num">{{ pending }}</div><div class="stat-label">Pending Hospital Requests</div></a>
+  <a class="stat" href="{% url 'adminportal:hospital_requests' %}?status=REJECTED"><div class="stat-ic red">{% icon 'x' 22 %}</div><div class="stat-num">{{ rejected }}</div><div class="stat-label">Rejected Hospitals</div></a>
+  <a class="stat" href="{% url 'adminportal:doctors' %}"><div class="stat-ic purple">{% icon 'stethoscope' 22 %}</div><div class="stat-num">{{ doctor_total }}</div><div class="stat-label">Total Doctors</div></a>
+  <a class="stat" href="{% url 'adminportal:patients' %}"><div class="stat-ic blue">{% icon 'users' 22 %}</div><div class="stat-num">{{ patient_total }}</div><div class="stat-label">Total Patients</div></a>
+</div>
+{% if reported_total %}<div class="alert error mb">{% icon 'flag' 18 %}<span>{{ reported_total }} reported review{{ reported_total|pluralize }} need attention. <a href="{% url 'adminportal:reviews' %}?filter=reported">Review now</a></span></div>{% endif %}
+<div class="card"><div class="card-title">Recent registration requests <a class="link-arrow" href="{% url 'adminportal:hospital_requests' %}">View All {% icon 'arrow' 14 %}</a></div>
+  {% if recent %}<div class="table-wrap"><table class="table"><thead><tr><th>Hospital</th><th>City</th><th>License no.</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for h in recent %}<tr><td><strong>{{ h.name }}</strong><div class="muted small">{{ h.email }}</div></td><td>{{ h.city }}</td><td>{{ h.license_number }}</td><td>{{ h.submitted_at|date:"d M Y" }}</td><td><span class="pill {{ h.status|pill }}">{{ h.get_status_display }}</span></td><td class="right"><a class="btn {% if h.status == 'PENDING' %}btn-primary{% else %}btn-outline{% endif %} btn-sm" href="{% url 'adminportal:hospital_detail' h.pk %}">{% if h.status == 'PENDING' %}Review{% else %}View{% endif %}</a></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty"><strong>No registrations yet</strong></div>{% endif %}</div>
+{% endblock %}

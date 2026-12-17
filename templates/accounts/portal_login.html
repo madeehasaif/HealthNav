@@ -1,0 +1,19 @@
+{% extends 'base.html' %}{% load hn %}
+{% block title %}{{ cfg.title }} Login — HealthNav{% endblock %}
+{% block content %}
+<div class="auth-bg"><div class="container">
+  <div class="auth-card">
+    <div class="auth-head"><span class="tone-ic tone-{{ cfg.tone }}">{% icon cfg.icon 26 %}</span><div><h2 style="text-align:left;margin:0">{{ cfg.title }}</h2><div class="muted small">Sign in to continue</div></div></div>
+    <form method="post" class="stack" novalidate>{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {% for e in form.non_field_errors %}<div class="alert error">{{ e }}</div>{% endfor %}
+      <div class="input-icon">{% icon 'mail' 18 %}{{ form.email }}</div>{% for e in form.email.errors %}<div class="err">{{ e }}</div>{% endfor %}
+      <div class="input-icon">{% icon 'lock' 18 %}{{ form.password }}</div>
+      <div class="small" style="text-align:right;margin-top:-4px"><a href="{% if portal == 'admin' %}{% url 'adminportal:password_reset' %}{% else %}{% url portal|add:':password_reset' %}{% endif %}">Forgot Password?</a></div>
+      <button class="btn btn-primary btn-block btn-square" type="submit">Sign In</button>
+    </form>
+    {% if cfg.register %}<p class="center small muted" style="margin:16px 0 0">New here? <a href="{% url cfg.register %}">Create an account</a></p>{% endif %}
+    <p class="center small muted" style="margin:8px 0 0"><a href="{% url 'landing' %}">← Back to HealthNav</a></p>
+  </div>
+</div></div>
+{% endblock %}

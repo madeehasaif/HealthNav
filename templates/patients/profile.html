@@ -1,0 +1,13 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}My Profile — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My Profile</h1><p>Manage your personal information.</p></div>
+<div class="split">
+  <div class="card"><h2 class="card-title">Personal details</h2>
+    <p class="muted small">Email: <strong>{{ user.email }}</strong> (used to sign in)</p>
+    <form method="post" novalidate>{% csrf_token %}{% include 'partials/form.html' %}<div class="form-actions"><button class="btn btn-primary" type="submit">Save changes</button></div></form></div>
+  <div class="card"><h2 class="card-title">My reviews</h2>
+    {% for r in reviews %}<div class="review"><strong>{% if r.hospital %}{% if r.hospital.is_listed %}<a href="{% url 'hospital_detail' r.hospital_id %}">{{ r.hospital.name }}</a>{% else %}{{ r.hospital.name }} <span class="muted small">(currently unavailable)</span>{% endif %}{% else %}{% if r.doctor.approved_affiliations %}<a href="{% url 'doctor_detail' r.doctor_id %}">Dr. {{ r.doctor.user.full_name }}</a>{% else %}Dr. {{ r.doctor.user.full_name }} <span class="muted small">(currently unavailable)</span>{% endif %}{% endif %}</strong> {% stars r.rating 13 %}{% if r.is_hidden %} <span class="pill red">Hidden by admin</span>{% endif %}{% if r.comment %}<p class="muted small">{{ r.comment }}</p>{% endif %}</div>
+    {% empty %}<div class="empty"><strong>No reviews yet</strong>Reviews you write appear here.</div>{% endfor %}</div>
+</div>
+{% endblock %}

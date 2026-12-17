@@ -1,0 +1,29 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}{{ hospital.name }} — HealthNav Admin{% endblock %}
+{% block content %}
+<p class="small"><a href="{% url 'adminportal:hospital_requests' %}">← Hospital requests</a></p>
+<div class="page-head row between"><div><h1>{{ hospital.name }}</h1><p>Registration submitted {{ hospital.submitted_at|date:"d M Y, H:i" }}</p></div><span class="pill {{ hospital.status|pill }}" style="font-size:14px">{{ hospital.get_status_display }}</span></div>
+<div class="split">
+  <div class="card"><h2 class="card-title">Submitted information</h2>
+    <dl class="kv"><dt>Hospital name</dt><dd>{{ hospital.name }}</dd><dt>Address</dt><dd>{{ hospital.address }}</dd><dt>City / State</dt><dd>{{ hospital.city }}, {{ hospital.state }}</dd><dt>Contact number</dt><dd>{{ hospital.phone }}</dd><dt>Email</dt><dd>{{ hospital.email }}</dd><dt>License number</dt><dd><strong>{{ hospital.license_number }}</strong></dd><dt>Credentials</dt><dd>{{ hospital.credentials|linebreaksbr }}</dd>
+      <dt>Supporting documents</dt><dd>{% for d in documents %}<a class="doc-link" href="{% url 'hospital_document' d.pk %}" target="_blank" rel="noopener">{% icon 'file' 15 %} {{ d.original_name }}</a>{% empty %}<span class="muted">No documents uploaded</span>{% endfor %}</dd></dl>
+    {% if hospital.status != 'PENDING' %}<div class="alert {% if hospital.status == 'REJECTED' %}error{% else %}success{% endif %} mt"><span>{{ hospital.get_status_display }} by {{ hospital.reviewed_by.full_name|default:"administrator" }} on {{ hospital.reviewed_at|date:"d M Y" }}.{% if hospital.rejection_reason %} <strong>Reason:</strong> {{ hospital.rejection_reason }}{% endif %}</span></div>{% endif %}</div>
+  <div>
+    {% if hospital.status == 'PENDING' %}
+    <div class="card"><h2 class="card-title">Verification decision</h2>
+      <p class="muted small">Check the license number and the uploaded documents, then decide.</p>
+      <form method="post" action="{% url 'adminportal:hospital_approve' hospital.pk %}">{% csrf_token %}<button class="btn btn-green btn-block" type="submit" data-confirm="Approve {{ hospital.name }}? Its account will be activated.">{% icon 'check' 17 %} Verify &amp; approve</button></form>
+      <form method="post" action="{% url 'adminportal:hospital_reject' hospital.pk %}" class="inline-box">{% csrf_token %}<div class="field"><label for="id_reason">Reason for rejection <span class="req">*</span></label>{{ reject_form.reason }}</div><div class="form-actions"><button class="btn btn-danger btn-block" type="submit">{% icon 'x' 17 %} Reject</button></div></form></div>
+    {% endif %}
+    {% if hospital.status == 'APPROVED' %}
+    <div class="card"><h2 class="card-title">Visibility to patients <span class="pill {% if hospital.operational_status == 'ACTIVE' %}green{% else %}red{% endif %}">{{ hospital.get_operational_status_display }}</span></h2>
+      <p class="muted small">{% if hospital.operational_status == 'ACTIVE' %}Patients can currently find this hospital. Deactivating hides it, its doctors, services and prices without deleting anything.{% else %}This hospital is hidden from patients{% if hospital.operational_changed_at %} since {{ hospital.operational_changed_at|date:"d M Y" }}{% endif %}. Its data is preserved.{% endif %}</p>
+      {% if hospital.operational_status == 'ACTIVE' %}<a class="btn btn-danger btn-block" href="{% url 'adminportal:hospital_deactivate' hospital.pk %}">Deactivate hospital</a>{% else %}<a class="btn btn-green btn-block" href="{% url 'adminportal:hospital_reactivate' hospital.pk %}">Reactivate hospital</a>{% endif %}</div>
+    {% endif %}
+    <div class="card {% if hospital.status == 'PENDING' or hospital.status == 'APPROVED' %}mt{% endif %}"><h2 class="card-title">Doctors linked ({{ affiliations|length }})</h2>
+      {% for a in affiliations %}<div class="list-row" style="margin-bottom:8px"><div class="grow"><strong>Dr. {{ a.doctor.name }}</strong><div class="meta">{{ a.doctor.specialization }}</div></div><span class="pill {{ a.status|pill }}">{{ a.get_status_display }}</span></div>{% empty %}<div class="empty">No doctors yet.</div>{% endfor %}
+      <p class="muted small mt">Doctors are approved by the hospital itself, not by the administrator.</p></div>
+    {% if history %}<div class="card mt"><h2 class="card-title">Decision history</h2>{% for l in history %}<div class="small" style="margin-bottom:6px"><span class="pill {{ l.action|pill }}">{{ l.get_action_display }}</span> {{ l.created_at|date:"d M Y H:i" }}{% if l.note %}<div class="muted">{{ l.note }}</div>{% endif %}</div>{% endfor %}</div>{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}Doctors — HealthNav Admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Doctors</h1><p>Doctor–hospital associations. Hospitals approve their own doctors; this view is read-only.</p></div>
+<form class="filters" method="get"><div class="input-icon grow2" style="flex:2">{% icon 'search' 18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Name, specialization or email" aria-label="Search"></div><button class="btn btn-primary" type="submit">Search</button></form>
+<div class="card">{% if page.object_list %}<div class="table-wrap"><table class="table"><thead><tr><th>Doctor</th><th>Specialization</th><th>Experience</th><th>Hospital associations</th></tr></thead><tbody>
+{% for d in page %}<tr><td><strong>Dr. {{ d.user.full_name }}</strong><div class="muted small">{{ d.user.email }}</div></td><td>{{ d.specialization }}</td><td>{{ d.experience_years }} yrs</td><td>{% for a in d.affiliations.all %}<div class="small" style="margin:2px 0">{{ a.hospital.name }} <span class="pill {{ a.status|pill }}">{{ a.get_status_display }}</span></div>{% endfor %}</td></tr>{% endfor %}
+</tbody></table></div>{% include 'partials/pagination.html' %}{% else %}<div class="empty"><strong>No doctors found</strong></div>{% endif %}</div>
+{% endblock %}

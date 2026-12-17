@@ -1,0 +1,39 @@
+{% extends layout_base %}{% load static hn %}
+{% block title %}{{ hospital.name }} — HealthNav{% endblock %}
+{% block content %}
+<div class="{% if layout_base == 'base.html' %}container public-main{% endif %}">
+<p class="small"><a href="{% url 'hospital_list' %}">← All hospitals</a></p>
+<div class="card" style="padding:0;overflow:hidden">
+  <div class="split even" style="gap:0;align-items:stretch">
+    <img src="{% static hospital.pk|hospital_image %}" alt="" style="width:100%;height:100%;object-fit:cover;min-height:220px">
+    <div style="padding:24px">
+      <h1 style="font-size:26px">{{ hospital.name }}</h1>
+      <div class="row mt" style="gap:8px">{% stars hospital.avg_rating 18 %}<strong>{{ hospital.avg_rating|rating1 }}</strong><span class="muted">({{ hospital.review_count }} review{{ hospital.review_count|pluralize }})</span></div>
+      <dl class="kv mt">
+        <dt>Address</dt><dd>{{ hospital.address }}, {{ hospital.city }}, {{ hospital.state }}</dd>
+        <dt>Phone</dt><dd>{{ hospital.phone }}</dd>
+        <dt>Email</dt><dd>{{ hospital.email }}</dd>
+        <dt>Emergency</dt><dd>{% if hospital.emergency_services %}<span class="pill green">24x7 emergency services</span>{% else %}Not listed{% endif %}</dd>
+      </dl>
+      <div class="row mt"><a class="btn btn-primary btn-sm" href="{% url 'compare' %}">{% icon 'scale' 16 %} Compare prices</a><a class="btn btn-outline btn-sm" href="{% url 'doctor_list' %}?hospital={{ hospital.pk }}">{% icon 'users' 16 %} Doctors here</a></div>
+    </div>
+  </div>
+</div>
+{% if hospital.description %}<div class="card mt"><h2 class="card-title">About</h2><p class="muted" style="margin:0">{{ hospital.description }}</p></div>{% endif %}
+<div class="split even mt">
+  <div class="card"><h2 class="card-title">Departments</h2>{% for d in departments %}<span class="tag" style="margin:0 6px 6px 0;display:inline-block">{{ d.name }}</span>{% empty %}<span class="muted">Not listed yet.</span>{% endfor %}</div>
+  <div class="card"><h2 class="card-title">Facilities</h2>{% for f in facilities %}<span class="tag green" style="margin:0 6px 6px 0;display:inline-block">{{ f.name }}</span>{% empty %}<span class="muted">Not listed yet.</span>{% endfor %}</div>
+</div>
+<div class="card mt"><h2 class="card-title">Doctors at {{ hospital.name }}</h2>
+  {% if affs %}<div class="table-wrap"><table class="table"><thead><tr><th>Doctor</th><th>Specialization</th><th>Department</th><th class="right">Consultation fee</th><th></th></tr></thead><tbody>
+  {% for a in affs %}<tr><td><strong>Dr. {{ a.doctor.name }}</strong><div class="muted small">{{ a.doctor.qualifications }}</div></td><td>{{ a.doctor.specialization }}</td><td>{{ a.department.name|default:"—" }}</td><td class="num">{% if a.consultation_fee is not None %}{{ a.consultation_fee|inr }}{% else %}—{% endif %}</td><td class="right"><a class="btn btn-outline btn-sm" href="{% url 'doctor_detail' a.doctor.pk %}">Profile</a></td></tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty">No doctors have joined this hospital yet.</div>{% endif %}</div>
+<div class="card mt"><h2 class="card-title">Services &amp; prices</h2>
+  {% for cat, items in grouped.items %}<h3 style="font-size:14px;margin:14px 0 6px" class="muted">{{ cat }}</h3>
+    <div class="table-wrap"><table class="table"><tbody>{% for p in items %}<tr><td>{{ p.service.name }}{% if p.description %}<div class="muted small">{{ p.description }}</div>{% endif %}</td><td class="num">{{ p.price|inr }}</td><td class="right"><a class="link-arrow" href="{% url 'compare' %}?service={{ p.service.pk }}">Compare</a></td></tr>{% endfor %}</tbody></table></div>
+  {% empty %}<div class="empty">This hospital has not published prices yet.</div>{% endfor %}</div>
+<div class="card mt" id="reviews"><h2 class="card-title">Patient reviews</h2>
+  {% url 'review_hospital' hospital.pk as review_action %}{% include 'partials/review_form.html' with action=review_action %}
+  <div class="mt">{% include 'partials/review_list.html' with can_report=is_owner %}</div></div>
+</div>
+{% endblock %}

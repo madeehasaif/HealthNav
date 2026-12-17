@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% load hn %}
+{% block title %}Hospital Registration — HealthNav{% endblock %}
+{% block content %}
+<div class="auth-bg"><div class="container"><div class="auth-card" style="max-width:860px">
+  <div class="auth-head"><span class="tone-ic tone-green">{% icon 'hospital' 26 %}</span><div><h2 style="text-align:left;margin:0">Register your hospital</h2><div class="muted small">An administrator verifies your credentials before your dashboard is activated.</div></div></div>
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include 'partials/form.html' %}
+    <div class="form-actions"><button class="btn btn-green" type="submit">Submit for verification</button><a class="btn btn-ghost" href="{% url 'hospital:login' %}">I already have an account</a></div></form>
+</div></div></div>
+{% endblock %}

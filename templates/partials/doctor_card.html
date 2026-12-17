@@ -1,0 +1,16 @@
+{% load hn %}<article class="doc-card">
+  <div class="top">
+    <div class="doc-avatar">{% icon 'stethoscope' 30 %}</div>
+    <div>
+      <h3 style="font-size:17px"><a href="{% url 'doctor_detail' d.pk %}" style="color:inherit">Dr. {{ d.user.full_name }}</a></h3>
+      <div class="muted small">{{ d.specialization }}</div>
+      <div class="small row" style="gap:5px">{% stars d.avg_rating 14 %} <span class="muted">{{ d.avg_rating|rating1 }} ({{ d.review_count }})</span></div>
+    </div>
+  </div>
+  <div class="small muted">{{ d.qualifications }} · {{ d.experience_years }} yr{{ d.experience_years|pluralize }} experience</div>
+  <div class="tags">{% for a in d.approved_affiliations|slice:":2" %}<span class="tag">{{ a.hospital.name }}</span>{% endfor %}</div>
+  <div class="row between" style="margin-top:auto">
+    <div>{% if d.min_fee is not None %}<span class="muted small">From</span> <span class="fee">{{ d.min_fee|inr }}</span>{% else %}<span class="muted small">Fee on request</span>{% endif %}</div>
+    <a class="btn btn-outline btn-sm" href="{% url 'doctor_detail' d.pk %}">View profile</a>
+  </div>
+</article>

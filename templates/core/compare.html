@@ -1,0 +1,31 @@
+{% extends layout_base %}{% load static hn %}
+{% block title %}{{ title }} — HealthNav{% endblock %}
+{% block content %}
+<div class="{% if layout_base == 'base.html' %}container public-main{% endif %}">
+<div class="page-head"><h1>{{ title }}</h1><p>{{ intro }}</p></div>
+{% if selected %}
+  <p class="small"><a href="{% url active %}{% if city %}?city={{ city }}{% endif %}">← All {% if restrict %}tests{% else %}services{% endif %}</a></p>
+  <div class="card"><div class="row between"><div><h2 style="font-size:22px">{{ selected.name }}</h2><span class="tag">{{ selected.get_category_display }}</span></div>
+    <form method="get" class="row"><input type="hidden" name="service" value="{{ selected.pk }}"><select class="input" name="city" data-autosubmit aria-label="Filter by city" style="width:auto"><option value="">All cities</option>{% for c in cities %}<option value="{{ c }}" {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></form></div>
+  {% if rows %}
+    <div class="stat-grid six mt"><div class="stat"><div class="stat-num">{{ low|inr }}</div><div class="stat-label">Lowest price</div></div><div class="stat"><div class="stat-num">{{ high|inr }}</div><div class="stat-label">Highest price</div></div><div class="stat"><div class="stat-num">{{ savings|inr }}</div><div class="stat-label">You can save</div></div></div>
+    <div class="table-wrap"><table class="table"><thead><tr><th>Hospital</th><th>City</th><th>Rating</th><th class="right">Price</th><th></th></tr></thead><tbody>
+    {% for r in rows %}<tr class="{% if r.is_cheapest %}best{% endif %}"><td><strong>{{ r.hospital.name }}</strong>{% if r.is_cheapest %} <span class="badge-best">Lowest price</span>{% endif %}{% if r.description %}<div class="muted small">{{ r.description }}</div>{% endif %}</td><td>{{ r.hospital.city }}</td><td>{% stars r.avg_rating 13 %} <span class="muted small">{{ r.avg_rating|rating1 }}</span></td><td class="num">{{ r.price|inr }}</td><td class="right"><a class="btn btn-outline btn-sm" href="{% url 'hospital_detail' r.hospital.pk %}">View hospital</a></td></tr>{% endfor %}
+    </tbody></table></div>
+  {% else %}<div class="empty mt"><strong>No hospitals{% if city %} in {{ city }}{% endif %} list this service yet</strong>Try another city.</div>{% endif %}</div>
+{% else %}
+  <form class="filters" method="get">
+    <div class="input-icon grow2" style="flex:2;min-width:220px">{% icon 'search' 18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Search a service, e.g. MRI or blood test" aria-label="Search services"></div>
+    {% if not restrict %}<select class="input" name="category" aria-label="Category"><option value="">All categories</option><option value="TESTS" {% if category == 'TESTS' %}selected{% endif %}>All tests &amp; scans</option>{% for v, l in categories %}<option value="{{ v }}" {% if v == category %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endif %}
+    <select class="input" name="city" aria-label="City"><option value="">All cities</option>{% for c in cities %}<option value="{{ c }}" {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+    <button class="btn btn-primary" type="submit">Search</button>{% if q or city or category %}<a class="btn btn-ghost" href="{% url active %}">Clear</a>{% endif %}
+  </form>
+  {% if page.object_list %}
+  <div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>Service</th><th>Category</th><th>Hospitals</th><th class="right">Lowest</th><th class="right">Highest</th><th></th></tr></thead><tbody>
+  {% for s in page %}<tr><td><strong>{{ s.service__name }}</strong></td><td><span class="tag">{% if s.service__category == 'CONSULTATION' %}Consultation{% elif s.service__category == 'DIAGNOSTIC' %}Diagnostic test{% elif s.service__category == 'SCAN' %}Scan / imaging{% elif s.service__category == 'PROCEDURE' %}Procedure{% else %}Other{% endif %}</span></td><td>{{ s.n }}</td><td class="num">{{ s.low|inr }}</td><td class="num">{{ s.high|inr }}</td>
+    <td class="right"><a class="btn btn-primary btn-sm" href="?service={{ s.service_id }}{% if city %}&city={{ city }}{% endif %}">Compare {% icon 'scale' 15 %}</a></td></tr>{% endfor %}
+  </tbody></table></div></div>{% include 'partials/pagination.html' %}
+  {% else %}<div class="empty"><strong>No services found</strong>Try a different search or clear the filters.</div>{% endif %}
+{% endif %}
+</div>
+{% endblock %}

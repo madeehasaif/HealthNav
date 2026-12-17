@@ -1,0 +1,11 @@
+{% load hn %}<nav class="side-nav" aria-label="Administrator">
+  <a class="side-link {% if active == 'overview' %}active{% endif %}" href="{% url 'adminportal:dashboard' %}">{% icon 'home' 19 %} Overview</a>
+  <a class="side-link {% if active == 'requests' %}active{% endif %}" href="{% url 'adminportal:hospital_requests' %}">{% icon 'clock' 19 %} Hospital Requests</a>
+  <a class="side-link {% if active == 'hospitals' %}active{% endif %}" href="{% url 'adminportal:hospitals' %}">{% icon 'hospital' 19 %} Registered Hospitals</a>
+  <a class="side-link {% if active == 'doctors' %}active{% endif %}" href="{% url 'adminportal:doctors' %}">{% icon 'stethoscope' 19 %} Doctors</a>
+  <a class="side-link {% if active == 'patients' %}active{% endif %}" href="{% url 'adminportal:patients' %}">{% icon 'users' 19 %} Patients</a>
+  <a class="side-link {% if active == 'reviews' %}active{% endif %}" href="{% url 'adminportal:reviews' %}">{% icon 'star' 19 %} Reviews</a>
+  <a class="side-link {% if active == 'reports' %}active{% endif %}" href="{% url 'adminportal:reports' %}">{% icon 'chart' 19 %} Reports</a>
+  <a class="side-link {% if active == 'settings' %}active{% endif %}" href="{% url 'adminportal:settings' %}">{% icon 'settings' 19 %} Settings</a>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="side-link" type="submit">{% icon 'logout' 19 %} Logout</button></form>
+</nav>

@@ -1,0 +1,11 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}Affiliation Requests — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Affiliation Requests</h1><p>Ask another approved hospital to add you. Each hospital decides for itself.</p></div>
+<div class="split">
+  <div class="card"><h2 class="card-title">My requests</h2><div class="list">{% for a in items %}<div class="list-row"><span class="mini-avatar">{% icon 'hospital' 18 %}</span><div class="grow"><strong>{{ a.hospital.name }}</strong><div class="meta">Applied {{ a.applied_at|date:"d M Y" }}</div>{% if a.status == 'REJECTED' %}<div class="small" style="color:var(--red)"><strong>Reason:</strong> {{ a.rejection_reason }}</div>{% endif %}</div><span class="pill {{ a.status|pill }}">{{ a.get_status_display }}</span></div>{% endfor %}</div></div>
+  <div class="card"><h2 class="card-title">Request a new affiliation</h2>
+    {% if form.fields.hospital.queryset.exists %}<form method="post" novalidate>{% csrf_token %}{% include 'partials/form.html' %}<div class="form-actions"><button class="btn btn-primary" type="submit">Send request</button></div></form>
+    {% else %}<div class="empty">You’ve already contacted every approved hospital.</div>{% endif %}</div>
+</div>
+{% endblock %}

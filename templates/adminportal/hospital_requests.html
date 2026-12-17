@@ -1,0 +1,10 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}Hospital Requests — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Hospital Requests</h1><p>Verify credentials, then approve or reject. Only approved hospitals are visible to patients and doctors.</p></div>
+<div class="tabs">{% for v, l, n in tabs %}<a class="tab {% if tab == v %}active{% endif %}" href="?status={{ v }}">{{ l }}<span class="n">{{ n }}</span></a>{% endfor %}</div>
+<form class="filters" method="get"><input type="hidden" name="status" value="{{ tab }}"><div class="input-icon grow2" style="flex:2">{% icon 'search' 18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Name, city or license number" aria-label="Search"></div><button class="btn btn-primary" type="submit">Search</button></form>
+<div class="card">{% if page.object_list %}<div class="table-wrap"><table class="table"><thead><tr><th>Hospital</th><th>City</th><th>License no.</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>
+{% for h in page %}<tr><td><strong>{{ h.name }}</strong><div class="muted small">{{ h.email }}</div></td><td>{{ h.city }}, {{ h.state }}</td><td>{{ h.license_number }}</td><td>{{ h.submitted_at|date:"d M Y" }}</td><td><span class="pill {{ h.status|pill }}">{{ h.get_status_display }}</span></td><td class="right"><a class="btn {% if h.status == 'PENDING' %}btn-primary{% else %}btn-outline{% endif %} btn-sm" href="{% url 'adminportal:hospital_detail' h.pk %}">{% if h.status == 'PENDING' %}Review{% else %}Details{% endif %}</a></td></tr>{% endfor %}
+</tbody></table></div>{% include 'partials/pagination.html' %}{% else %}<div class="empty"><strong>No {{ tab|lower }} hospital requests</strong></div>{% endif %}</div>
+{% endblock %}

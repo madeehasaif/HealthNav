@@ -1,0 +1,11 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}Registered Hospitals — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Registered Hospitals</h1><p>Approved hospitals. Deactivated hospitals are hidden from patients but keep all their data.</p></div>
+<form class="filters" method="get"><div class="input-icon grow2" style="flex:2">{% icon 'search' 18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Name or license number" aria-label="Search"></div>
+  <select class="input" name="state" aria-label="Status"><option value="">Active &amp; deactivated</option><option value="ACTIVE" {% if state == 'ACTIVE' %}selected{% endif %}>Active only</option><option value="DEACTIVATED" {% if state == 'DEACTIVATED' %}selected{% endif %}>Deactivated only</option></select>
+  <select class="input" name="city" aria-label="City"><option value="">All cities</option>{% for c in cities %}<option value="{{ c }}" {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}</select><button class="btn btn-primary" type="submit">Filter</button></form>
+<div class="card">{% if page.object_list %}<div class="table-wrap"><table class="table"><thead><tr><th>Hospital</th><th>City</th><th>License no.</th><th>Doctors</th><th>Services</th><th>Approved</th><th>Status</th><th></th></tr></thead><tbody>
+{% for h in page %}<tr><td><strong>{{ h.name }}</strong><div class="muted small">{{ h.email }}</div></td><td>{{ h.city }}</td><td>{{ h.license_number }}</td><td>{{ h.doctor_total }}</td><td>{{ h.service_total }}</td><td>{{ h.reviewed_at|date:"d M Y" }}</td><td><span class="pill {% if h.operational_status == 'ACTIVE' %}green{% else %}red{% endif %}">{{ h.get_operational_status_display }}</span></td><td><div class="actions"><a class="btn btn-outline btn-sm" href="{% url 'adminportal:hospital_detail' h.pk %}">Details</a>{% if h.operational_status == 'ACTIVE' %}<a class="btn btn-danger btn-sm" href="{% url 'adminportal:hospital_deactivate' h.pk %}">Deactivate</a>{% else %}<a class="btn btn-green btn-sm" href="{% url 'adminportal:hospital_reactivate' h.pk %}">Reactivate</a>{% endif %}</div></td></tr>{% endfor %}
+</tbody></table></div>{% include 'partials/pagination.html' %}{% else %}<div class="empty"><strong>No approved hospitals found</strong></div>{% endif %}</div>
+{% endblock %}

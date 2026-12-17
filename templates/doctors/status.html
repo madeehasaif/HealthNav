@@ -1,0 +1,17 @@
+{% extends 'base.html' %}{% load hn %}
+{% block title %}Registration status — HealthNav{% endblock %}
+{% block content %}
+<div class="auth-bg"><div class="container" style="max-width:860px">
+  <div class="card">
+    <div class="row between"><div><h1 style="font-size:24px">Dr. {{ user.full_name }}</h1><div class="muted">{{ doctor.specialization }} · Registration status</div></div><span class="pill {{ status|pill }}" style="font-size:14px">{{ status|title }}</span></div>
+    {% if status == 'PENDING' %}<div class="alert info mt">{% icon 'clock' 18 %}<span>Your request is with the hospital you selected. You’ll be able to use your dashboard once the hospital approves you.</span></div>
+    {% else %}<div class="alert error mt">{% icon 'x' 18 %}<span>Your request was rejected, so the doctor dashboard is not available. You can apply to a different hospital below.</span></div>{% endif %}
+    <h2 class="card-title mt">Your requests</h2>
+    <div class="list">{% for a in affiliations %}<div class="list-row"><span class="mini-avatar">{% icon 'hospital' 18 %}</span><div class="grow"><strong>{{ a.hospital.name }}</strong><div class="meta">{{ a.hospital.city }} · applied {{ a.applied_at|date:"d M Y" }}</div>{% if a.status == 'REJECTED' %}<div class="small" style="color:var(--red);margin-top:4px"><strong>Reason:</strong> {{ a.rejection_reason }}</div>{% endif %}</div><span class="pill {{ a.status|pill }}">{{ a.get_status_display }}</span></div>{% endfor %}</div>
+    <dl class="kv mt"><dt>Qualifications</dt><dd>{{ doctor.qualifications }}</dd><dt>Experience</dt><dd>{{ doctor.experience_years }} years</dd><dt>Treatments</dt><dd>{{ doctor.treatments|linebreaksbr }}</dd><dt>Documents</dt><dd>{% for d in documents %}<a class="doc-link" href="{% url 'doctor_document' d.pk %}" target="_blank" rel="noopener">{% icon 'file' 15 %} {{ d.original_name }}</a>{% endfor %}</dd></dl>
+  </div>
+  {% if form %}<div class="card mt"><h2 class="card-title">Apply to another hospital</h2>
+    {% if form.fields.hospital.queryset.exists %}<form method="post" novalidate>{% csrf_token %}{% include 'partials/form.html' %}<div class="form-actions"><button class="btn btn-primary" type="submit">Send request</button></div></form>{% else %}<div class="empty">There are no other approved hospitals to apply to right now.</div>{% endif %}</div>{% endif %}
+  <div class="row mt" style="justify-content:center"><form class="inline-form" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-outline" type="submit">Logout</button></form></div>
+</div></div>
+{% endblock %}

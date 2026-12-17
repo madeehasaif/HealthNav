@@ -1,0 +1,18 @@
+{% extends layout_base %}{% load static hn %}
+{% block title %}Search — HealthNav{% endblock %}
+{% block content %}
+<div class="{% if layout_base == 'base.html' %}container public-main{% endif %}">
+<div class="page-head"><h1>Search</h1><p>Hospitals, departments, doctors and services.</p></div>
+<form class="search-pill mb" action="{% url 'search' %}" method="get" role="search" style="max-width:none">{% icon 'search' 20 %}<input type="search" name="q" value="{{ q }}" placeholder="Search hospitals, departments, doctors or services…" aria-label="Search"><button class="btn btn-primary" type="submit">Search</button></form>
+{% if q %}
+  <h2 class="card-title">Hospitals ({{ hospitals|length }})</h2>
+  {% if hospitals %}<div class="card-grid">{% for h in hospitals %}{% include 'partials/hospital_card.html' %}{% endfor %}</div>{% else %}<div class="empty">No hospitals match “{{ q }}”.</div>{% endif %}
+  <h2 class="card-title mt-lg">Doctors ({{ doctors|length }})</h2>
+  {% if doctors %}<div class="card-grid">{% for d in doctors %}{% include 'partials/doctor_card.html' %}{% endfor %}</div>{% else %}<div class="empty">No doctors match “{{ q }}”.</div>{% endif %}
+  <h2 class="card-title mt-lg">Services ({{ services|length }})</h2>
+  {% if services %}<div class="card"><div class="table-wrap"><table class="table"><thead><tr><th>Service</th><th>Hospitals</th><th class="right">Lowest</th><th class="right">Highest</th><th></th></tr></thead><tbody>
+    {% for s in services %}<tr><td><strong>{{ s.name }}</strong></td><td>{{ s.n }}</td><td class="num">{{ s.low|inr }}</td><td class="num">{{ s.high|inr }}</td><td class="right"><a class="btn btn-outline btn-sm" href="{% url 'compare' %}?service={{ s.pk }}">Compare</a></td></tr>{% endfor %}
+  </tbody></table></div></div>{% else %}<div class="empty">No services match “{{ q }}”.</div>{% endif %}
+{% else %}<div class="empty"><strong>Type something to search</strong>Try “cardiology”, “MRI” or a hospital name.</div>{% endif %}
+</div>
+{% endblock %}

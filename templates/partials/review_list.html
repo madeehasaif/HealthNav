@@ -1,0 +1,17 @@
+{% load hn %}{% for r in reviews %}
+<div class="review">
+  <div class="row between"><div class="row"><span class="mini-avatar">{{ r.patient.full_name|initials }}</span><strong>{{ r.patient.full_name }}</strong>{% stars r.rating 14 %}</div><span class="muted small">{{ r.created_at|date:"d M Y" }}</span></div>
+  {% if r.comment %}<p>{{ r.comment }}</p>{% endif %}
+  {% if user.is_authenticated %}
+    <div class="row small" style="gap:14px">
+      {% if r.patient_id == user.id %}
+        <form class="inline-form" method="post" action="{% url 'review_delete' r.pk %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" data-confirm="Delete your review?" type="submit">Delete my review</button></form>
+      {% elif user.role == 'PATIENT' or can_report %}
+        <details><summary class="muted" style="cursor:pointer">Report</summary>
+          <form method="post" action="{% url 'review_report' r.pk %}" class="row mt" style="gap:8px">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}">
+            <input class="input" name="reason" placeholder="Why are you reporting this review?" minlength="5" required style="width:260px"><button class="btn btn-outline btn-sm" type="submit">Send report</button></form></details>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% empty %}<div class="empty"><strong>No reviews yet</strong>Be the first to share your experience.</div>{% endfor %}

@@ -1,0 +1,29 @@
+# Python virtual environments
+venv/
+.venv/
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Allow the example configuration template
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Database files
+db.sqlite3
+*.sqlite3
+
+# User-uploaded media
+media/
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# IDE settings
+.idea/
+.vscode/

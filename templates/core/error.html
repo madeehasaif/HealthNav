@@ -1,0 +1,4 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — HealthNav{% endblock %}
+{% block content %}<div class="container error-page"><h1>{{ code }}</h1><h2>{{ title }}</h2><p class="muted">{{ message }}</p>
+<p class="mt"><a class="btn btn-primary" href="{% if user.is_authenticated %}{{ user.home_url }}{% else %}/{% endif %}">Go to {% if user.is_authenticated %}my dashboard{% else %}the home page{% endif %}</a></p></div>{% endblock %}

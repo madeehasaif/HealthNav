@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% load hn %}
+{% block title %}Patient Registration — HealthNav{% endblock %}
+{% block content %}
+<div class="auth-bg"><div class="container"><div class="auth-card auth-wide" style="max-width:760px">
+  <div class="auth-head"><span class="tone-ic tone-blue">{% icon 'user' 26 %}</span><div><h2 style="text-align:left;margin:0">Create your patient account</h2><div class="muted small">Free. No approval needed — you can start right away.</div></div></div>
+  <form method="post" novalidate>{% csrf_token %}{% include 'partials/form.html' %}
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Create account</button><a class="btn btn-ghost" href="{% url 'patient:login' %}">I already have an account</a></div></form>
+</div></div></div>
+{% endblock %}

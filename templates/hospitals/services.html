@@ -1,0 +1,19 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}{% if tests_only %}Diagnostic Tests{% else %}Services &amp; Pricing{% endif %} — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{% if tests_only %}Diagnostic Tests{% else %}Services &amp; Pricing{% endif %}</h1><p>{% if tests_only %}Lab tests and scans with their prices.{% else %}Consultations, tests and procedures. Patients compare these prices across hospitals.{% endif %}</p></div>
+{% if not tests_only %}<div class="tabs"><a class="tab {% if not category %}active{% endif %}" href="{% url 'hospital:services' %}">All</a><a class="tab {% if category == 'TESTS' %}active{% endif %}" href="?category=TESTS">Tests &amp; scans</a>{% for v, l in categories %}<a class="tab {% if category == v %}active{% endif %}" href="?category={{ v }}">{{ l }}</a>{% endfor %}</div>{% endif %}
+<div class="split">
+  <div class="card"><h2 class="card-title">{{ items|length }} item{{ items|length|pluralize }}</h2>
+    {% if items %}<div class="table-wrap"><table class="table"><thead><tr><th>Service</th><th>Category</th><th class="right">Price</th><th></th></tr></thead><tbody>
+    {% for i in items %}<tr><td><strong>{{ i.service.name }}</strong>{% if i.description %}<div class="muted small">{{ i.description }}</div>{% endif %}</td><td><span class="tag">{{ i.service.get_category_display }}</span></td><td class="num">{{ i.price|inr }}</td><td><div class="actions">
+      <a class="btn btn-outline btn-sm" href="{% if tests_only %}{% url 'hospital:test_edit' i.pk %}{% else %}{% url 'hospital:service_edit' i.pk %}{% endif %}">{% icon 'edit' 14 %} Edit</a>
+      <form class="inline-form" method="post" action="{% url 'hospital:service_delete' i.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% if tests_only %}/hospital/tests/{% else %}/hospital/services/{% endif %}"><button class="btn btn-danger btn-sm" type="submit" data-confirm="Remove “{{ i.service.name }}”?">{% icon 'trash' 14 %}</button></form></div></td></tr>{% endfor %}
+    </tbody></table></div>{% else %}<div class="empty"><strong>Nothing here yet</strong>Add a {% if tests_only %}test{% else %}service{% endif %} using the form.</div>{% endif %}</div>
+  <div class="card"><h2 class="card-title">{% if editing %}Edit price{% else %}Add {% if tests_only %}test{% else %}service{% endif %}{% endif %}</h2>
+    <form method="post" novalidate>{% csrf_token %}{% include 'partials/form.html' %}
+      <datalist id="service-names">{% for s in catalog %}<option value="{{ s.name }}">{% endfor %}</datalist>
+      <div class="form-actions"><button class="btn btn-primary" type="submit">{% if editing %}Save changes{% else %}{% icon 'plus' 16 %} Add{% endif %}</button>{% if editing %}<a class="btn btn-ghost" href="{% if tests_only %}{% url 'hospital:tests' %}{% else %}{% url 'hospital:services' %}{% endif %}">Cancel</a>{% endif %}</div></form>
+    <p class="muted small mt">Using the same name as other hospitals lets patients compare your price with theirs.</p></div>
+</div>
+{% endblock %}

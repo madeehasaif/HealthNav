@@ -1,0 +1,11 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}Settings — HealthNav Admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Settings</h1><p>Manage your administrator profile.</p></div>
+<div class="split even">
+  <div class="card"><h2 class="card-title">Profile</h2><p class="muted small">Email: <strong>{{ user.email }}</strong></p>
+    <form method="post" novalidate>{% csrf_token %}{% include 'partials/form.html' with form=profile_form %}<div class="form-actions"><button class="btn btn-primary" type="submit" name="save_profile" data-keep>Save profile</button></div></form></div>
+  <div class="card"><h2 class="card-title">Change password</h2>
+    <form method="post" novalidate>{% csrf_token %}{% include 'partials/form.html' with form=password_form %}<div class="form-actions"><button class="btn btn-primary" type="submit" name="change_password" data-keep>Change password</button></div></form></div>
+</div>
+{% endblock %}

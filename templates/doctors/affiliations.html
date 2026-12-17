@@ -1,0 +1,10 @@
+{% extends 'dashboard_base.html' %}{% load static hn %}
+{% block title %}Hospital Affiliations — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Hospital Affiliations</h1><p>Hospitals that approved you.</p></div>
+<div class="card-grid">{% for a in approved %}<article class="hosp-card"><img class="photo" src="{% static a.hospital.pk|hospital_image %}" alt=""><div class="body"><div class="row between"><h3>{{ a.hospital.name }}</h3>{% if a.hospital.operational_status != 'ACTIVE' %}<span class="pill red">Hospital deactivated</span>{% elif a.operational_status != 'ACTIVE' %}<span class="pill red">Deactivated</span>{% else %}<span class="pill green">Active</span>{% endif %}</div>
+  <div class="muted small row" style="gap:5px">{% icon 'pin' 15 %} {{ a.hospital.city }}, {{ a.hospital.state }}</div>
+  <div class="small">Department: <strong>{{ a.department.name|default:"—" }}</strong></div><div class="small">Consultation fee: <strong>{% if a.consultation_fee is not None %}{{ a.consultation_fee|inr }}{% else %}Not set{% endif %}</strong></div>
+  {% if a.hospital.operational_status == 'ACTIVE' and a.operational_status == 'ACTIVE' %}<a class="btn btn-outline btn-sm btn-block" href="{% url 'hospital_detail' a.hospital.pk %}">View hospital</a>{% endif %}</div></article>
+{% empty %}<div class="empty" style="grid-column:1/-1"><strong>No affiliations yet</strong></div>{% endfor %}</div>
+{% endblock %}

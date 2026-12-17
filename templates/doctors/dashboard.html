@@ -1,0 +1,20 @@
+{% extends 'dashboard_base.html' %}{% load static hn %}
+{% block title %}Doctor Dashboard — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Doctor Dashboard</h1><p>Manage your profile and affiliations</p></div>
+<div class="card"><div class="profile-card">
+  <div class="avatar-wrap">{% icon 'stethoscope' 40 %}</div>
+  <div style="flex:1;min-width:220px"><h2 style="font-size:22px">Dr. {{ user.full_name }}</h2><div class="muted">{{ doctor.specialization }}</div>
+    <div class="small mt">{{ doctor.qualifications }} · {{ doctor.experience_years }} year{{ doctor.experience_years|pluralize }} experience</div></div>
+  <span class="pill green" style="font-size:14px">{% icon 'check' 14 %} Verified</span></div>
+  <dl class="kv mt"><dt>Treatments</dt><dd>{{ doctor.treatments|linebreaksbr }}</dd><dt>Contact</dt><dd>{{ user.phone }} · {{ user.email }}</dd></dl>
+  <div class="form-actions"><a class="btn btn-outline btn-sm" href="{% url 'doctor:profile' %}">{% icon 'edit' 15 %} Update profile</a></div></div>
+
+<h2 class="card-title mt-lg">Pending Affiliation Requests <a class="link-arrow" href="{% url 'doctor:requests' %}">View All {% icon 'arrow' 14 %}</a></h2>
+<div class="list">{% for a in pending %}<div class="list-row"><img class="thumb" src="{% static a.hospital.pk|hospital_image %}" alt=""><div class="grow"><strong>{{ a.hospital.name }}</strong><div class="meta">Applied on {{ a.applied_at|date:"d M Y" }}</div></div><span class="pill orange">Pending</span></div>
+{% empty %}<div class="empty">No pending requests.</div>{% endfor %}</div>
+
+<h2 class="card-title mt-lg">Affiliated Hospitals <a class="link-arrow" href="{% url 'doctor:affiliations' %}">View All {% icon 'arrow' 14 %}</a></h2>
+<div class="list">{% for a in approved %}<div class="list-row"><img class="thumb" src="{% static a.hospital.pk|hospital_image %}" alt=""><div class="grow"><strong>{{ a.hospital.name }}</strong><div class="meta">{{ a.hospital.city }}, {{ a.hospital.state }}{% if a.department %} · {{ a.department.name }}{% endif %}</div></div>{% if a.hospital.operational_status != 'ACTIVE' %}<span class="pill red">Hospital deactivated</span>{% elif a.operational_status != 'ACTIVE' %}<span class="pill red">Deactivated</span>{% else %}<span class="pill green">Active</span>{% endif %}</div>
+{% empty %}<div class="empty">No affiliations yet.</div>{% endfor %}</div>
+{% endblock %}

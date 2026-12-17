@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% load hn %}
+{% block title %}Welcome to HealthNav{% endblock %}
+{% block content %}
+<div class="auth-bg"><div class="container">
+  <div class="auth-title"><h1>Welcome to HealthNav</h1><p>Choose how you want to join</p></div>
+  <div class="join-grid" id="register">
+    <a class="join-card" href="{% url 'patient:register' %}"><span class="tone-ic tone-blue">{% icon 'user' 30 %}</span><h3>Register as User</h3><p>Access hospitals, doctors and healthcare services.</p><span class="go">{% icon 'arrow' 16 %}</span></a>
+    <a class="join-card" href="{% url 'hospital:register' %}"><span class="tone-ic tone-green">{% icon 'hospital' 30 %}</span><h3>Register Hospital</h3><p>Manage your hospital profile and services.</p><span class="go" style="background:var(--teal)">{% icon 'arrow' 16 %}</span></a>
+    <a class="join-card" href="{% url 'doctor:register' %}" style="background:#f7f5ff"><span class="tone-ic tone-purple">{% icon 'stethoscope' 30 %}</span><h3>Register Doctor</h3><p>Join as a doctor and manage your profile.</p><span class="go" style="background:var(--purple)">{% icon 'arrow' 16 %}</span></a>
+  </div>
+  <div class="or-line">OR</div>
+  <div class="auth-card" id="login">
+    <h2>Login to Your Account</h2>
+    <form method="post" class="stack" novalidate>{% csrf_token %}
+      {% for e in form.non_field_errors %}<div class="alert error">{{ e }}</div>{% endfor %}
+      <div class="input-icon">{% icon 'mail' 18 %}{{ form.email }}</div>{% for e in form.email.errors %}<div class="err">{{ e }}</div>{% endfor %}
+      <div class="input-icon">{% icon 'lock' 18 %}{{ form.password }}</div>{% for e in form.password.errors %}<div class="err">{{ e }}</div>{% endfor %}
+      <button class="btn btn-primary btn-block btn-square" type="submit">Sign In</button>
+    </form>
+    <p class="center small muted" style="margin:14px 0 0">Pending or rejected hospitals and doctors can sign in to check their registration status.<br>
+      <a href="{% url 'adminportal:login' %}">Administrator sign-in</a></p>
+  </div>
+</div></div>
+{% endblock %}

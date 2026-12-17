@@ -1,0 +1,13 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}{{ title }} — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>{{ title }}</h1><p>Please confirm. Nothing changes until you press the button.</p></div>
+<div class="card" style="max-width:640px">
+  <h2 class="card-title" style="font-size:19px">{% if danger %}{% icon 'flag' 20 %}{% else %}{% icon 'check' 20 %}{% endif %} {{ heading }}</h2>
+  <ul style="padding-left:20px;line-height:1.8;margin:0 0 6px">{% for l in lines %}<li>{{ l }}</li>{% endfor %}</ul>
+  <form method="post" class="form-actions">{% csrf_token %}
+    <button class="btn {% if danger %}btn-danger{% else %}btn-green{% endif %}" type="submit">{{ confirm_label }}</button>
+    <a class="btn btn-ghost" href="{{ cancel_url }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

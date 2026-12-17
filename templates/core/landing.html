@@ -1,0 +1,203 @@
+{% extends 'base.html' %}{% load static hn %}
+{% block title %}HealthNav — Find the right care. Make informed choices.{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Landing-page-only styles; colours and radii come from the shared HealthNav tokens. */
+  .lp-eyebrow { display:inline-flex; align-items:center; gap:8px; background:#fff; border:1px solid #cfe0fb; color:var(--blue-dark); font-weight:700; font-size:13px; padding:6px 14px; border-radius:999px; box-shadow:var(--shadow-sm); }
+  .lp-hero { background:linear-gradient(180deg,#eaf2ff 0%,#f6faff 70%,var(--canvas) 100%); position:relative; overflow:hidden; }
+  .lp-hero::after { content:""; position:absolute; left:-120px; bottom:-160px; width:460px; height:460px; border-radius:50%; background:radial-gradient(circle,#d9e8ff,rgba(217,232,255,0) 70%); }
+  .lp-hero .container { display:grid; grid-template-columns:1.05fr .95fr; gap:40px; align-items:center; padding:60px 0 56px; position:relative; z-index:1; }
+  .lp-hero h1 { font-size:clamp(34px,5vw,54px); font-weight:800; letter-spacing:-.03em; line-height:1.08; margin:16px 0 16px; }
+  .lp-hero h1 em { font-style:normal; color:var(--blue); }
+  .lp-hero .lead { font-size:18px; color:#26365e; max-width:34em; margin-bottom:26px; }
+  .lp-cta { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .lp-art { position:relative; }
+  .lp-art img { width:100%; border-radius:22px; box-shadow:var(--shadow); display:block; }
+  .lp-chip { position:absolute; background:#fff; border:1px solid var(--line); border-radius:14px; padding:10px 14px; box-shadow:var(--shadow); display:flex; gap:10px; align-items:center; font-weight:700; font-size:13.5px; }
+  .lp-chip small { display:block; font-weight:500; color:var(--muted); font-size:12px; }
+  .lp-chip .tone-ic { width:36px; height:36px; }
+  .lp-chip.a { left:-18px; bottom:28px; } .lp-chip.b { right:-12px; top:26px; }
+  .lp-band { background:#fff; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .lp-band .container { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; padding:22px 0; }
+  .lp-band .item { display:flex; gap:12px; align-items:center; padding:6px 10px; }
+  .lp-band .item strong { display:block; font-size:14.5px; } .lp-band .item span.t { color:var(--muted); font-size:13px; }
+  .lp-sec { padding:64px 0 8px; scroll-margin-top:84px; }
+  .lp-head { max-width:680px; margin-bottom:28px; }
+  .lp-head h2 { font-size:clamp(26px,3.4vw,34px); font-weight:800; letter-spacing:-.02em; }
+  .lp-head p { color:var(--muted); font-size:16.5px; margin-top:8px; }
+  .lp-kicker { color:var(--blue); font-weight:800; font-size:12.5px; letter-spacing:.08em; text-transform:uppercase; margin-bottom:6px; }
+  .lp-two { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .lp-list { list-style:none; margin:12px 0 0; padding:0; display:grid; gap:10px; }
+  .lp-list li { display:flex; gap:10px; align-items:flex-start; }
+  .lp-list .ic { margin-top:3px; }
+  .lp-problem .ic { color:var(--orange); } .lp-solution .ic { color:var(--green); }
+  .lp-features { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .lp-feature { background:#fff; border:1px solid var(--line); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow-sm); }
+  .lp-feature .tone-ic { width:48px; height:48px; border-radius:14px; margin-bottom:14px; }
+  .lp-feature h3 { font-size:17px; margin-bottom:6px; } .lp-feature p { color:var(--muted); font-size:14.5px; margin:0; }
+  .lp-who { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .lp-who .card { display:flex; flex-direction:column; gap:6px; }
+  .lp-who h3 { font-size:20px; } .lp-who .sub { color:var(--muted); font-size:14.5px; }
+  .lp-steps { display:grid; grid-template-columns:repeat(4,1fr); gap:0; counter-reset:s; position:relative; }
+  .lp-step { text-align:center; padding:0 14px; position:relative; }
+  .lp-step .num { width:56px; height:56px; border-radius:50%; background:var(--blue); color:#fff; display:grid; place-items:center; font-weight:800; font-size:20px; margin:0 auto 12px; box-shadow:0 6px 16px rgba(29,95,208,.3); position:relative; z-index:1; }
+  .lp-step:not(:last-child)::after { content:""; position:absolute; top:28px; left:calc(50% + 34px); right:calc(-50% + 34px); border-top:2px dashed #b9cff4; }
+  .lp-step h3 { font-size:17px; } .lp-step p { color:var(--muted); font-size:14px; margin:4px 0 0; }
+  .lp-trust { background:linear-gradient(135deg,var(--navy),var(--navy-2)); color:#dbe6ff; border-radius:20px; padding:34px; display:grid; grid-template-columns:1fr 1.3fr; gap:30px; align-items:center; }
+  .lp-trust h2 { color:#fff; font-size:28px; font-weight:800; } .lp-trust p { color:#b9c9ee; }
+  .lp-chain { display:grid; gap:10px; }
+  .lp-chain div { display:flex; gap:12px; align-items:center; background:rgba(255,255,255,.08); border-radius:12px; padding:12px 14px; }
+  .lp-chain b { width:28px; height:28px; border-radius:50%; background:var(--blue); color:#fff; display:grid; place-items:center; font-size:13px; flex:none; }
+  .lp-final { text-align:center; background:linear-gradient(180deg,#e8f1ff,#f3f8ff); border:1px solid #cfe0fb; border-radius:20px; padding:42px 20px; }
+  .lp-final h2 { font-size:30px; font-weight:800; }
+  .lp-contact { display:flex; gap:12px; align-items:center; justify-content:center; flex-wrap:wrap; margin-top:18px; color:var(--muted); }
+  @media (max-width:900px) {
+    .lp-hero .container, .lp-two, .lp-trust { grid-template-columns:1fr; }
+    .lp-features, .lp-who { grid-template-columns:1fr; }
+    .lp-band .container, .lp-steps { grid-template-columns:1fr 1fr; row-gap:26px; }
+    .lp-step:not(:last-child)::after { display:none; }
+    .lp-chip.a { left:8px; } .lp-chip.b { right:8px; }
+  }
+  @media (max-width:520px) { .lp-band .container, .lp-steps { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block nav_links %}
+  <a class="link" href="#about">About</a>
+  <a class="link" href="#features">Features</a>
+  <a class="link" href="#for-you">For You</a>
+  <a class="link" href="#how">How it works</a>
+  <a class="link" href="#contact">Contact</a>
+{% endblock %}
+
+{% block content %}
+<section class="lp-hero">
+  <div class="container">
+    <div>
+      <span class="lp-eyebrow">{% icon 'activity' 16 %} Your smart healthcare companion</span>
+      <h1>Find the right care.<br>Make <em>informed choices.</em></h1>
+      <p class="lead">HealthNav brings hospitals, doctors and service prices together in one trusted place, so you can understand your options before you decide where to go.</p>
+      <div class="lp-cta">
+        <a class="btn btn-primary" href="{% url 'welcome' %}#register" style="padding:12px 26px">Create a free account {% icon 'arrow' 16 %}</a>
+        <a class="btn btn-outline" href="{% url 'welcome' %}#login" style="padding:12px 26px">Log in</a>
+        <a class="btn btn-ghost" href="#features">Explore our features {% icon 'chevron' 16 %}</a>
+      </div>
+    </div>
+    <div class="lp-art">
+      <img src="{% static 'img/hospital-hero.svg' %}" alt="Illustration of a modern hospital building">
+      <div class="lp-chip b"><span class="tone-ic tone-green">{% icon 'shield' 18 %}</span><span>Verified hospitals<small>Checked by an administrator</small></span></div>
+      <div class="lp-chip a"><span class="tone-ic tone-blue">{% icon 'scale' 18 %}</span><span>Transparent prices<small>Fees, tests and scans</small></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-band" aria-label="Why HealthNav">
+  <div class="container">
+    <div class="item"><span class="tone-ic tone-blue" style="width:44px;height:44px">{% icon 'scale' 20 %}</span><span><strong>Compare services</strong><span class="t">Consultation fees, diagnostic tests and more</span></span></div>
+    <div class="item"><span class="tone-ic tone-green" style="width:44px;height:44px">{% icon 'shield' 20 %}</span><span><strong>Trusted information</strong><span class="t">Verified hospitals and approved doctors</span></span></div>
+    <div class="item"><span class="tone-ic tone-purple" style="width:44px;height:44px">{% icon 'check' 20 %}</span><span><strong>Informed choices</strong><span class="t">Decide with clear facts and reviews</span></span></div>
+    <div class="item"><span class="tone-ic tone-orange" style="width:44px;height:44px">{% icon 'activity' 20 %}</span><span><strong>Better healthcare</strong><span class="t">Less guesswork, more peace of mind</span></span></div>
+  </div>
+</section>
+
+<section class="lp-sec" id="about">
+  <div class="container">
+    <div class="lp-head"><div class="lp-kicker">About HealthNav</div><h2>A simpler way to navigate healthcare</h2>
+      <p>HealthNav is a healthcare discovery platform. It helps people find suitable hospitals and doctors across different cities and shows what services cost, all in one place.</p></div>
+    <div class="lp-two">
+      <div class="card lp-problem"><h3 class="card-title" style="font-size:19px">The problem</h3>
+        <p class="muted" style="margin:0">Choosing care is stressful when the facts are scattered and unclear.</p>
+        <ul class="lp-list">
+          <li>{% icon 'x' 18 %}<span>Finding the right hospital or specialist in another city takes calls, visits and guesswork.</span></li>
+          <li>{% icon 'x' 18 %}<span>Consultation, test and scan prices are rarely published, so costs come as a surprise.</span></li>
+          <li>{% icon 'x' 18 %}<span>It is hard to know which listings are genuine and which doctors really practise where.</span></li>
+        </ul></div>
+      <div class="card lp-solution"><h3 class="card-title" style="font-size:19px">How HealthNav helps</h3>
+        <p class="muted" style="margin:0">One platform with verified information you can compare.</p>
+        <ul class="lp-list">
+          <li>{% icon 'check' 18 %}<span>Hospitals, departments, facilities and doctors organised by city and specialization.</span></li>
+          <li>{% icon 'check' 18 %}<span>Side-by-side prices for consultations, diagnostic tests and scans.</span></li>
+          <li>{% icon 'check' 18 %}<span>Hospitals are verified by an administrator, and each hospital approves its own doctors.</span></li>
+        </ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec" id="features">
+  <div class="container">
+    <div class="lp-head"><div class="lp-kicker">What HealthNav offers</div><h2>Everything you need to choose with confidence</h2></div>
+    <div class="lp-features">
+      <div class="lp-feature"><span class="tone-ic tone-blue">{% icon 'hospital' 24 %}</span><h3>Hospitals across cities</h3><p>Browse hospital profiles with departments, facilities, contact details and emergency availability.</p></div>
+      <div class="lp-feature"><span class="tone-ic tone-purple">{% icon 'stethoscope' 24 %}</span><h3>Trusted doctors</h3><p>See qualifications, experience, treatments offered and the hospitals each doctor is affiliated with.</p></div>
+      <div class="lp-feature"><span class="tone-ic tone-orange">{% icon 'scale' 24 %}</span><h3>Price comparison</h3><p>Compare consultation fees and the cost of diagnostic tests, scans and procedures between hospitals.</p></div>
+      <div class="lp-feature"><span class="tone-ic tone-green">{% icon 'flask' 24 %}</span><h3>Diagnostic test pricing</h3><p>Know what blood tests, imaging and other diagnostics cost before you book.</p></div>
+      <div class="lp-feature"><span class="tone-ic tone-blue">{% icon 'star' 24 %}</span><h3>Reviews and ratings</h3><p>Read honest feedback from other patients and share your own experience.</p></div>
+      <div class="lp-feature"><span class="tone-ic tone-green">{% icon 'shield' 24 %}</span><h3>Verified listings</h3><p>Only administrator-approved hospitals and hospital-approved doctors are shown to patients.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec" id="for-you">
+  <div class="container">
+    <div class="lp-head"><div class="lp-kicker">Who is HealthNav for?</div><h2>Built for patients, doctors and hospitals</h2></div>
+    <div class="lp-who">
+      <div class="card"><span class="tone-ic tone-blue">{% icon 'user' 26 %}</span><h3>Patients</h3><div class="sub">Find the best care and understand the cost.</div>
+        <ul class="lp-list"><li>{% icon 'check' 18 %}<span>Discover hospitals and specialists in any city</span></li><li>{% icon 'check' 18 %}<span>Compare fees, tests and scans before choosing</span></li><li>{% icon 'check' 18 %}<span>Read and write reviews and ratings</span></li><li>{% icon 'check' 18 %}<span>Free to join, with instant access</span></li></ul>
+        <a class="btn btn-primary btn-sm mt" href="{% url 'patient:home' %}" style="align-self:flex-start">Patient portal</a></div>
+      <div class="card"><span class="tone-ic tone-purple">{% icon 'stethoscope' 26 %}</span><h3>Doctors</h3><div class="sub">Showcase your expertise and reach more patients.</div>
+        <ul class="lp-list"><li>{% icon 'check' 18 %}<span>Present your qualifications, experience and treatments</span></li><li>{% icon 'check' 18 %}<span>Join the hospital you practise at</span></li><li>{% icon 'check' 18 %}<span>Be linked to several hospitals when you work at more than one</span></li><li>{% icon 'check' 18 %}<span>Keep your professional profile up to date</span></li></ul>
+        <a class="btn btn-primary btn-sm mt" href="{% url 'doctor:home' %}" style="align-self:flex-start">Doctor portal</a></div>
+      <div class="card"><span class="tone-ic tone-green">{% icon 'hospital' 26 %}</span><h3>Hospitals</h3><div class="sub">Manage your presence and grow your reach.</div>
+        <ul class="lp-list"><li>{% icon 'check' 18 %}<span>Publish departments, facilities, services and prices</span></li><li>{% icon 'check' 18 %}<span>Approve the doctors who join your hospital</span></li><li>{% icon 'check' 18 %}<span>Earn patients’ trust with a verified profile</span></li><li>{% icon 'check' 18 %}<span>Stay in control of your information</span></li></ul>
+        <a class="btn btn-primary btn-sm mt" href="{% url 'hospital:home' %}" style="align-self:flex-start">Hospital portal</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec" id="how">
+  <div class="container">
+    <div class="lp-head" style="margin-inline:auto;text-align:center"><div class="lp-kicker">How it works</div><h2>From question to care in four steps</h2></div>
+    <div class="lp-steps">
+      <div class="lp-step"><div class="num">1</div><h3>Explore</h3><p>Discover hospitals and doctors in the city you need.</p></div>
+      <div class="lp-step"><div class="num">2</div><h3>Compare</h3><p>Check prices and offerings side by side.</p></div>
+      <div class="lp-step"><div class="num">3</div><h3>Choose</h3><p>Pick the option that fits your needs and budget.</p></div>
+      <div class="lp-step"><div class="num">4</div><h3>Care</h3><p>Start your healthier journey with confidence.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec">
+  <div class="container">
+    <div class="lp-trust">
+      <div><div class="lp-kicker" style="color:#8fb6ff">Trust built in</div><h2>Every listing is verified</h2><p>HealthNav keeps information reliable by giving each role a clear responsibility.</p></div>
+      <div class="lp-chain">
+        <div><b>1</b><span>A hospital registers and submits its credentials and documents.</span></div>
+        <div><b>2</b><span>The HealthNav administrator verifies and approves the hospital.</span></div>
+        <div><b>3</b><span>Doctors choose an approved hospital and request to join it.</span></div>
+        <div><b>4</b><span>That hospital reviews and approves its own doctors.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="lp-sec" id="contact" style="padding-bottom:20px">
+  <div class="container">
+    <div class="lp-final">
+      <h2>Ready to make informed healthcare choices?</h2>
+      <p class="muted" style="font-size:16.5px;margin:8px 0 20px">Create your free account or log in to get started.</p>
+      <div class="lp-cta" style="justify-content:center">
+        <a class="btn btn-primary" href="{% url 'welcome' %}#register" style="padding:12px 28px">Register</a>
+        <a class="btn btn-outline" href="{% url 'welcome' %}#login" style="padding:12px 28px">Login</a>
+      </div>
+      <div class="lp-contact">{% icon 'mail' 18 %} Questions? Contact us at <a href="mailto:support@healthnav.example">support@healthnav.example</a></div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block footer_links %}
+    <div><h4>HealthNav</h4><a href="#about">About</a><a href="#features">Features</a><a href="#for-you">Who it’s for</a><a href="#how">How it works</a></div>
+    <div><h4>Portals</h4><a href="{% url 'patient:home' %}">Patient</a><a href="{% url 'doctor:home' %}">Doctor</a><a href="{% url 'hospital:home' %}">Hospital</a><a href="{% url 'adminportal:home' %}">Administrator</a></div>
+    <div><h4>Get started</h4><a href="{% url 'welcome' %}#register">Register</a><a href="{% url 'welcome' %}#login">Login</a><a href="mailto:support@healthnav.example">Contact support</a></div>
+{% endblock %}

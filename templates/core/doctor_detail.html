@@ -1,0 +1,22 @@
+{% extends layout_base %}{% load static hn %}
+{% block title %}Dr. {{ doctor.user.full_name }} — HealthNav{% endblock %}
+{% block content %}
+<div class="{% if layout_base == 'base.html' %}container public-main{% endif %}">
+<p class="small"><a href="{% url 'doctor_list' %}">← All doctors</a></p>
+<div class="card"><div class="profile-card">
+  <div class="doc-avatar lg">{% icon 'stethoscope' 42 %}</div>
+  <div style="flex:1;min-width:240px"><h1 style="font-size:26px">Dr. {{ doctor.user.full_name }}</h1>
+    <div class="muted">{{ doctor.specialization }}</div>
+    <div class="row mt" style="gap:8px">{% stars doctor.avg_rating 18 %}<strong>{{ doctor.avg_rating|rating1 }}</strong><span class="muted">({{ doctor.review_count }} review{{ doctor.review_count|pluralize }})</span></div></div>
+  <span class="pill green">{% icon 'check' 14 %} Approved by hospital</span>
+</div>
+<dl class="kv mt-lg"><dt>Qualifications</dt><dd>{{ doctor.qualifications }}</dd><dt>Experience</dt><dd>{{ doctor.experience_years }} year{{ doctor.experience_years|pluralize }}</dd><dt>Treatments offered</dt><dd>{{ doctor.treatments|linebreaksbr }}</dd>{% if doctor.bio %}<dt>About</dt><dd>{{ doctor.bio|linebreaksbr }}</dd>{% endif %}</dl></div>
+<div class="card mt"><h2 class="card-title">Hospitals &amp; consultation fees</h2>
+<div class="table-wrap"><table class="table"><thead><tr><th>Hospital</th><th>City</th><th>Department</th><th class="right">Fee</th><th></th></tr></thead><tbody>
+{% for a in affs %}<tr><td><strong>{{ a.hospital.name }}</strong></td><td>{{ a.hospital.city }}</td><td>{{ a.department.name|default:"—" }}</td><td class="num">{% if a.consultation_fee is not None %}{{ a.consultation_fee|inr }}{% else %}—{% endif %}</td><td class="right"><a class="btn btn-outline btn-sm" href="{% url 'hospital_detail' a.hospital.pk %}">View hospital</a></td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="card mt" id="reviews"><h2 class="card-title">Patient reviews</h2>
+  {% url 'review_doctor' doctor.pk as review_action %}{% include 'partials/review_form.html' with action=review_action %}
+  <div class="mt">{% include 'partials/review_list.html' with can_report=False %}</div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends 'base.html' %}{% load hn %}
+{% block title %}{{ cfg.title }} — HealthNav{% endblock %}
+{% block content %}
+<div class="auth-bg"><div class="container portal-hero">
+  <span class="tone-ic tone-{{ cfg.tone }}">{% icon cfg.icon 34 %}</span>
+  <h1>{{ cfg.title }}</h1>
+  <p class="muted" style="font-size:18px">{{ cfg.tagline }}</p>
+  <ul>{% for p in cfg.points %}<li>{% icon 'check' 18 %} {{ p }}</li>{% endfor %}</ul>
+  <div class="row" style="justify-content:center;gap:12px">
+    <a class="btn btn-primary" href="{% if portal == 'admin' %}{% url 'adminportal:login' %}{% else %}{% url portal|add:':login' %}{% endif %}">Log in</a>
+    {% if cfg.register %}<a class="btn btn-outline" href="{% url cfg.register %}">Register</a>{% else %}<span class="muted small">Administrator accounts are created by the system owner only.</span>{% endif %}
+  </div>
+</div></div>
+{% endblock %}

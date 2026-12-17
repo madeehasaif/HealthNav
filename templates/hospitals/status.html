@@ -1,0 +1,20 @@
+{% extends 'base.html' %}{% load hn %}
+{% block title %}Registration status — HealthNav{% endblock %}
+{% block content %}
+<div class="auth-bg"><div class="container" style="max-width:860px">
+  <div class="card">
+    <div class="row between"><div><h1 style="font-size:24px">{{ hospital.name }}</h1><div class="muted">Registration status</div></div><span class="pill {{ hospital.status|pill }}" style="font-size:14px">{{ hospital.get_status_display }}</span></div>
+    {% if hospital.status == 'PENDING' %}
+      <div class="alert info mt">{% icon 'clock' 18 %}<span>Your request is waiting for the administrator to verify your credentials. You will get access to your dashboard once it is approved.</span></div>
+    {% else %}
+      <div class="alert error mt">{% icon 'x' 18 %}<span><strong>Your registration was rejected.</strong><br>Reason: {{ hospital.rejection_reason }}</span></div>
+      <p class="muted small">You cannot use the dashboard while rejected. Correct the details below and resubmit for another review.</p>
+    {% endif %}
+    <dl class="kv mt"><dt>Email</dt><dd>{{ hospital.email }}</dd><dt>Address</dt><dd>{{ hospital.address }}, {{ hospital.city }}, {{ hospital.state }}</dd><dt>Contact</dt><dd>{{ hospital.phone }}</dd><dt>License number</dt><dd>{{ hospital.license_number }}</dd><dt>Credentials</dt><dd>{{ hospital.credentials|linebreaksbr }}</dd><dt>Submitted</dt><dd>{{ hospital.submitted_at|date:"d M Y, H:i" }}</dd>
+      <dt>Documents</dt><dd>{% for d in documents %}<a class="doc-link" href="{% url 'hospital_document' d.pk %}" target="_blank" rel="noopener">{% icon 'file' 15 %} {{ d.original_name }}</a>{% endfor %}</dd></dl>
+  </div>
+  {% if form %}<div class="card mt"><h2 class="card-title">Correct and resubmit</h2>
+    <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include 'partials/form.html' %}<div class="form-actions"><button class="btn btn-primary" type="submit">Resubmit for review</button></div></form></div>{% endif %}
+  <div class="row mt" style="justify-content:center"><form class="inline-form" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-outline" type="submit">Logout</button></form></div>
+</div></div>
+{% endblock %}

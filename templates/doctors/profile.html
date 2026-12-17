@@ -1,0 +1,12 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}My Profile — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>My Profile</h1><p>Keep your professional information up to date.</p></div>
+<div class="split">
+  <div class="card"><form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include 'partials/form.html' %}
+    <datalist id="specializations">{% for s in specializations %}<option value="{{ s }}">{% endfor %}</datalist>
+    <div class="form-actions"><button class="btn btn-primary" type="submit">Save changes</button></div></form></div>
+  <div class="card"><h2 class="card-title">Account</h2><dl class="kv"><dt>Login email</dt><dd>{{ user.email }}</dd><dt>Status</dt><dd><span class="pill green">Verified</span></dd></dl>
+    <h3 class="card-title mt">My documents</h3>{% for d in documents %}<a class="doc-link" href="{% url 'doctor_document' d.pk %}" target="_blank" rel="noopener">{% icon 'file' 15 %} {{ d.original_name }}</a>{% empty %}<span class="muted small">None</span>{% endfor %}</div>
+</div>
+{% endblock %}

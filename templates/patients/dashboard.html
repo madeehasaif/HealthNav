@@ -1,0 +1,23 @@
+{% extends 'dashboard_base.html' %}{% load static hn %}
+{% block title %}Dashboard — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Welcome back, {{ user.get_short_name }}!</h1><p>Your health journey, made easier.</p></div>
+<form class="search-pill mb" action="{% url 'search' %}" method="get" role="search" style="max-width:none;border-radius:12px">{% icon 'search' 19 %}<input type="search" name="q" placeholder="Search for hospitals, doctors or services…" aria-label="Search"><button class="btn btn-primary btn-sm btn-square" type="submit">Search</button></form>
+
+<div class="stat-grid">
+  <a class="stat" href="{% url 'hospital_list' %}{% if profile.city %}?city={{ profile.city }}{% endif %}"><div class="stat-ic blue">{% icon 'hospital' 22 %}</div><div class="stat-num">{{ nearby_count }}</div><div class="stat-label">{{ nearby_label }}</div></a>
+  <a class="stat" href="{% url 'doctor_list' %}"><div class="stat-ic green">{% icon 'users' 22 %}</div><div class="stat-num">{{ doctor_count }}</div><div class="stat-label">Top Doctors</div></a>
+  <a class="stat" href="{% url 'compare' %}?category=TESTS"><div class="stat-ic purple">{% icon 'flask' 22 %}</div><div class="stat-num">{{ test_count }}</div><div class="stat-label">Available Tests</div></a>
+  <a class="stat" href="{% url 'compare' %}"><div class="stat-ic orange">{% icon 'scale' 22 %}</div><div class="stat-num" style="font-size:20px;padding:3px 0">Save More</div><div class="stat-label">Compare Prices</div></a>
+</div>
+
+<div class="card-title" style="font-size:18px">Recommended Hospitals <a class="link-arrow" href="{% url 'hospital_list' %}">View All {% icon 'arrow' 14 %}</a></div>
+{% if recommended %}<div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">{% for h in recommended %}{% include 'partials/hospital_card.html' %}{% endfor %}</div>
+{% else %}<div class="empty"><strong>No hospitals yet</strong>Approved hospitals will appear here.</div>{% endif %}
+
+<div class="card-title mt-lg" style="font-size:18px">Top Doctors <a class="link-arrow" href="{% url 'doctor_list' %}">View All {% icon 'arrow' 14 %}</a></div>
+{% if top_doctors %}<div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr))">{% for d in top_doctors %}{% include 'partials/doctor_card.html' %}{% endfor %}</div>
+{% else %}<div class="empty"><strong>No doctors yet</strong></div>{% endif %}
+
+<div class="banner mt-lg"><span class="tone-ic tone-blue">{% icon 'scale' 24 %}</span><div class="grow"><strong>Service Price Comparison</strong><div class="muted small">Compare prices for common services across hospitals.</div></div><a class="btn btn-outline btn-sm" href="{% url 'compare' %}">Compare Now {% icon 'arrow' 15 %}</a></div>
+{% endblock %}

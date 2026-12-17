@@ -1,0 +1,17 @@
+{% load hn %}{% for e in form.non_field_errors %}<div class="alert error" style="margin-bottom:12px">{{ e }}</div>{% endfor %}
+<div class="form-grid">
+{% for field in form %}
+  {% if field.field.widget.input_type == 'checkbox' %}
+    <div class="field wide"><label class="check">{{ field }} {{ field.label }}</label>{% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
+  {% elif field.field.widget.input_type == 'radio' %}
+    <div class="field wide"><label>{{ field.label }}</label>{{ field }}{% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}</div>
+  {% else %}
+    <div class="field {% if field|is_wide %}wide{% endif %}">
+      <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %}<span class="req" aria-hidden="true">*</span>{% endif %}</label>
+      {{ field }}
+      {% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+      {% for e in field.errors %}<div class="err">{{ e }}</div>{% endfor %}
+    </div>
+  {% endif %}
+{% endfor %}
+</div>

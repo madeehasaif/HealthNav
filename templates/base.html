@@ -1,0 +1,55 @@
+{% load static hn %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}HealthNav — Smart Navigation and Hospital Recommendation{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/healthnav.css' %}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 36C9 28.5 3.5 22.5 3.5 14.6 3.5 9.4 7.5 5.5 12.4 5.5c3 0 5.800 1.500 7.600 4 1.800-2.500 4.600-4 7.600-4 4.900 0 8.900 3.900 8.900 9.100C36.500 22.500 31 28.500 20 36z' fill='%231d5fd0'/%3E%3Cpath d='M17.400 12.500h5.200v4.900h4.900v5.200h-4.900v4.900h-5.200v-4.900h-4.900v-5.200h4.900z' fill='%23fff'/%3E%3C/svg%3E">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{% with url=request.resolver_match.url_name %}
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="{% url 'landing' %}">{% logo 36 %} HealthNav</a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu" aria-expanded="false" aria-controls="mainNav">{% icon 'menu' 24 %}</button>
+    <nav class="main-nav" id="mainNav" aria-label="Main">
+      {% block nav_links %}<a class="link {% if url == 'landing' %}active{% endif %}" href="{% url 'landing' %}">Home</a>
+      <a class="link {% if url == 'hospital_list' or url == 'hospital_detail' %}active{% endif %}" href="{% url 'hospital_list' %}">Find Hospitals</a>
+      <a class="link {% if url == 'doctor_list' or url == 'doctor_detail' %}active{% endif %}" href="{% url 'doctor_list' %}">Doctors</a>
+      <a class="link {% if url == 'compare' or url == 'tests' %}active{% endif %}" href="{% url 'compare' %}">Compare Services</a>
+      <a class="link {% if url == 'about' %}active{% endif %}" href="{% url 'about' %}">About</a>{% endblock %}
+      {% if user.is_authenticated %}
+        <a class="btn btn-primary btn-sm" href="{{ user.home_url }}">My dashboard</a>
+        <form class="inline-form" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-outline btn-sm" type="submit">Logout</button></form>
+      {% else %}
+        <a class="btn btn-outline btn-sm" href="{% url 'welcome' %}#login" style="padding:8px 22px">Login</a>
+        <a class="btn btn-primary btn-sm" href="{% url 'welcome' %}#register" style="padding:9px 22px">Register</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
+{% endwith %}
+<main id="main">
+  {% if messages %}<div class="container" style="padding-top:16px">{% include 'partials/messages.html' %}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <div class="container">
+    <div>
+      <a class="brand" href="{% url 'landing' %}">{% logo 34 %} HealthNav</a>
+      <p style="margin-top:12px;max-width:30em;font-size:14px">A smart navigation and hospital recommendation system. Find hospitals and doctors across cities, and compare consultation and test prices before you decide.</p>
+    </div>
+    {% block footer_links %}<div><h4>Explore</h4><a href="{% url 'hospital_list' %}">Find Hospitals</a><a href="{% url 'doctor_list' %}">Doctors</a><a href="{% url 'compare' %}">Compare Services</a><a href="{% url 'tests' %}">Diagnostic Tests</a></div>
+    <div><h4>Portals</h4><a href="{% url 'patient:home' %}">Patient</a><a href="{% url 'doctor:home' %}">Doctor</a><a href="{% url 'hospital:home' %}">Hospital</a><a href="{% url 'adminportal:home' %}">Administrator</a></div>
+    <div><h4>HealthNav</h4><a href="{% url 'about' %}">About</a><a href="mailto:support@healthnav.example">Contact support</a></div>{% endblock %}
+  </div>
+  <div class="footer-bottom">© {% now "Y" %} HealthNav — an engineering mini project. Demonstration data is fictional. HealthNav does not provide medical advice.</div>
+</footer>
+<script src="{% static 'js/healthnav.js' %}"></script>
+</body>
+</html>

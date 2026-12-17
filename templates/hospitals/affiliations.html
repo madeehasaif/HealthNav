@@ -1,0 +1,27 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}Affiliation Requests — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Affiliation Requests</h1><p>Only your hospital can approve or reject doctors who register with you.</p></div>
+{% if hospital_deactivated %}<div class="alert error" style="margin-bottom:16px">{% icon 'flag' 18 %}<span><strong>Your hospital is deactivated.</strong> You can view pending requests, but you cannot approve or reject them until the administrator reactivates your hospital.</span></div>{% endif %}
+<h2 class="card-title">Pending ({{ pending|length }})</h2>
+{% for a in pending %}
+<div class="req-card">
+  <div class="row between"><div class="row"><span class="mini-avatar" style="width:44px;height:44px">{% icon 'user' 22 %}</span><div><strong style="font-size:17px">Dr. {{ a.doctor.name }}</strong><div class="muted small">Applied {{ a.applied_at|date:"d M Y, H:i" }}</div></div></div><span class="pill orange">Pending</span></div>
+  <dl class="kv mt"><dt>Specialization</dt><dd>{{ a.doctor.specialization }}</dd><dt>Qualifications</dt><dd>{{ a.doctor.qualifications }}</dd><dt>Experience</dt><dd>{{ a.doctor.experience_years }} years</dd><dt>Treatments</dt><dd>{{ a.doctor.treatments|linebreaksbr }}</dd><dt>Contact</dt><dd>{{ a.doctor.user.phone }} · {{ a.doctor.user.email }}</dd>
+    <dt>Documents</dt><dd>{% for d in a.doctor.documents.all %}<a class="doc-link" href="{% url 'doctor_document' d.pk %}" target="_blank" rel="noopener">{% icon 'file' 15 %} {{ d.original_name }}</a>{% empty %}<span class="muted">None uploaded</span>{% endfor %}</dd></dl>
+  <div class="split even mt">
+    <form method="post" action="{% url 'hospital:affiliation_approve' a.pk %}" class="inline-box">{% csrf_token %}<strong class="small">Approve and link to {{ user.hospital_profile.name }}</strong>
+      <div class="form-grid mt">{% for f in a.approve_form %}<div class="field"><label>{{ f.label }}</label>{{ f }}</div>{% endfor %}</div>
+      <div class="form-actions"><button class="btn btn-green btn-sm" type="submit"{% if hospital_deactivated %} disabled title="Hospital is deactivated"{% endif %}>{% icon 'check' 15 %} Approve</button></div></form>
+    <form method="post" action="{% url 'hospital:affiliation_reject' a.pk %}" class="inline-box">{% csrf_token %}<strong class="small">Reject</strong>
+      <div class="field mt"><label>{{ a.reject_form.reason.label }}</label>{{ a.reject_form.reason }}</div>
+      <div class="form-actions"><button class="btn btn-danger btn-sm" type="submit"{% if hospital_deactivated %} disabled title="Hospital is deactivated"{% endif %}>{% icon 'x' 15 %} Reject</button></div></form>
+  </div>
+</div>
+{% empty %}<div class="empty"><strong>No pending requests</strong>New doctor registrations will appear here.</div>{% endfor %}
+
+<h2 class="card-title mt-lg">History</h2>
+<div class="card">{% if history %}<div class="table-wrap"><table class="table"><thead><tr><th>Doctor</th><th>Specialization</th><th>Decision</th><th>Date</th><th>Reason</th></tr></thead><tbody>
+{% for a in history %}<tr><td><strong>Dr. {{ a.doctor.name }}</strong></td><td>{{ a.doctor.specialization }}</td><td><span class="pill {{ a.status|pill }}">{{ a.get_status_display }}</span></td><td>{{ a.decided_at|date:"d M Y" }}</td><td class="muted">{{ a.rejection_reason|default:"—" }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty">No decisions yet.</div>{% endif %}</div>
+{% endblock %}

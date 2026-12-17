@@ -1,0 +1,18 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}Reports — HealthNav Admin{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Reports</h1><p>Basic platform statistics from live data.</p></div>
+<div class="stat-grid six">
+  <div class="stat"><div class="stat-ic blue">{% icon 'users' 22 %}</div><div class="stat-num">{{ new_users }}</div><div class="stat-label">New users (7 days)</div></div>
+  <div class="stat"><div class="stat-ic green">{% icon 'star' 22 %}</div><div class="stat-num">{{ avg_rating|rating1 }}</div><div class="stat-label">Average rating</div></div>
+  <div class="stat"><div class="stat-ic orange">{% icon 'link' 22 %}</div><div class="stat-num">{{ aff_pending }}<span class="muted" style="font-size:15px"> / {{ aff_approved }} / {{ aff_rejected }}</span></div><div class="stat-label">Doctor requests: pending / approved / rejected</div></div>
+</div>
+<div class="split even">
+  <div class="card"><h2 class="card-title">Approved hospitals by city</h2>{% for c in by_city %}<div class="bar-row"><span>{{ c.city }}</span><div class="bar"><span style="width:{{ c.n|percent:city_max }}%"></span></div><strong>{{ c.n }}</strong></div>{% empty %}<div class="empty">No data.</div>{% endfor %}</div>
+  <div class="card"><h2 class="card-title">Doctors by specialization</h2>{% for s in by_spec %}<div class="bar-row"><span>{{ s.specialization }}</span><div class="bar"><span style="width:{{ s.n|percent:spec_max }}%;background:var(--purple)"></span></div><strong>{{ s.n }}</strong></div>{% empty %}<div class="empty">No data.</div>{% endfor %}</div>
+</div>
+<div class="split even mt">
+  <div class="card"><h2 class="card-title">Rating distribution</h2>{% for star, n in stars %}<div class="bar-row"><span>{{ star }} ★</span><div class="bar"><span style="width:{{ n|percent:star_max }}%;background:#f5a623"></span></div><strong>{{ n }}</strong></div>{% endfor %}</div>
+  <div class="card"><h2 class="card-title">Recent approval activity</h2>{% for l in log %}<div class="small" style="margin-bottom:8px"><span class="pill {{ l.action|pill }}">{{ l.get_action_display }}</span> <strong>{{ l.target_label }}</strong><div class="muted">{{ l.created_at|date:"d M Y H:i" }} · {{ l.actor.full_name|default:"system" }}</div></div>{% empty %}<div class="empty">No activity yet.</div>{% endfor %}</div>
+</div>
+{% endblock %}

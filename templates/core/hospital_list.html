@@ -1,0 +1,18 @@
+{% extends layout_base %}{% load static hn %}
+{% block title %}Find Hospitals — HealthNav{% endblock %}
+{% block content %}
+<div class="{% if layout_base == 'base.html' %}container public-main{% endif %}">
+<div class="page-head"><h1>Find Hospitals</h1><p>Admin-verified hospitals across cities.</p></div>
+<form class="filters" method="get">
+  <div class="input-icon grow2" style="flex:2;min-width:220px">{% icon 'search' 18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Hospital, department or facility" aria-label="Search hospitals"></div>
+  <select class="input" name="city" aria-label="City"><option value="">All cities</option>{% for c in cities %}<option value="{{ c }}" {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <select class="input" name="department" aria-label="Department"><option value="">All departments</option>{% for d in departments %}<option value="{{ d }}" {% if d == dept %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+  <select class="input" name="sort" aria-label="Sort by"><option value="">Top rated</option><option value="name" {% if sort == 'name' %}selected{% endif %}>Name A–Z</option><option value="doctors" {% if sort == 'doctors' %}selected{% endif %}>Most doctors</option></select>
+  <button class="btn btn-primary" type="submit">Search</button>
+  {% if q or city or dept or sort %}<a class="btn btn-ghost" href="{% url 'hospital_list' %}">Clear</a>{% endif %}
+</form>
+<div class="result-count">{{ page.paginator.count }} hospital{{ page.paginator.count|pluralize }} found</div>
+{% if page.object_list %}<div class="card-grid">{% for h in page %}{% include 'partials/hospital_card.html' %}{% endfor %}</div>{% include 'partials/pagination.html' %}
+{% else %}<div class="empty"><strong>No hospitals match your search</strong>Try another city or clear the filters.</div>{% endif %}
+</div>
+{% endblock %}

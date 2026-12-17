@@ -1,0 +1,10 @@
+{% load hn %}<nav class="side-nav" aria-label="Patient">
+  <a class="side-link {% if active == 'dashboard' %}active{% endif %}" href="{% url 'patient:dashboard' %}">{% icon 'home' 19 %} Dashboard</a>
+  <a class="side-link {% if active == 'hospitals' %}active{% endif %}" href="{% url 'hospital_list' %}">{% icon 'hospital' 19 %} Find Hospitals</a>
+  <a class="side-link {% if active == 'doctors' %}active{% endif %}" href="{% url 'doctor_list' %}">{% icon 'users' 19 %} Doctors</a>
+  <a class="side-link {% if active == 'compare' %}active{% endif %}" href="{% url 'compare' %}">{% icon 'scale' 19 %} Compare Services</a>
+  <a class="side-link {% if active == 'profile' %}active{% endif %}" href="{% url 'patient:profile' %}">{% icon 'user' 19 %} My Profile</a>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="side-link" type="submit">{% icon 'logout' 19 %} Logout</button></form>
+</nav>
+<div class="side-spacer"></div>
+<a class="side-help" href="mailto:{{ 'support@healthnav.example' }}">{% icon 'headset' 24 %}<span><strong>Need Help?</strong>Contact Support</span></a>

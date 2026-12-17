@@ -1,0 +1,15 @@
+{% extends 'base.html' %}{% load hn %}
+{% block title %}About — HealthNav{% endblock %}
+{% block content %}
+<div class="container public-main" style="max-width:860px">
+  <h1 class="section-title" style="font-size:34px">About HealthNav</h1>
+  <p class="lead muted" style="font-size:18px">HealthNav is a healthcare discovery platform that makes it easier to find suitable doctors and hospitals across different cities.</p>
+  <div class="split even mt">
+    <div class="card"><h3 class="card-title">What patients can do</h3><ul style="padding-left:18px;margin:0;line-height:1.9">
+      <li>Find hospitals by city, name or department</li><li>Discover doctors by specialization</li><li>Compare consultation fees</li><li>Compare diagnostic test and scan prices</li><li>Read and write patient reviews</li></ul></div>
+    <div class="card"><h3 class="card-title">How trust is built</h3><ul style="padding-left:18px;margin:0;line-height:1.9">
+      <li>The platform administrator verifies every hospital</li><li>Only verified hospitals appear in search</li><li>Each hospital approves its own doctors</li><li>Doctors are linked to the hospital that approved them</li></ul></div>
+  </div>
+  <div class="banner mt-lg"><div class="grow"><strong>Ready to explore?</strong><div class="muted small">Search is free for patients — no approval needed.</div></div><a class="btn btn-primary" href="{% url 'patient:register' %}">Create a patient account</a></div>
+</div>
+{% endblock %}

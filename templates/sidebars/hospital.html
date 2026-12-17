@@ -1,0 +1,10 @@
+{% load hn %}<nav class="side-nav" aria-label="Hospital">
+  <a class="side-link {% if active == 'overview' %}active{% endif %}" href="{% url 'hospital:dashboard' %}">{% icon 'home' 19 %} Overview</a>
+  <a class="side-link {% if active == 'profile' %}active{% endif %}" href="{% url 'hospital:profile' %}">{% icon 'hospital' 19 %} Hospital Profile</a>
+  <a class="side-link {% if active == 'departments' %}active{% endif %}" href="{% url 'hospital:departments' %}">{% icon 'grid' 19 %} Departments</a>
+  <a class="side-link {% if active == 'facilities' %}active{% endif %}" href="{% url 'hospital:facilities' %}">{% icon 'layers' 19 %} Facilities</a>
+  <a class="side-link {% if active == 'services' %}active{% endif %}" href="{% url 'hospital:services' %}">{% icon 'scale' 19 %} Services &amp; Pricing</a>
+  <a class="side-link {% if active == 'doctors' %}active{% endif %}" href="{% url 'hospital:doctors' %}">{% icon 'user' 19 %} Doctors</a>
+  <a class="side-link {% if active == 'affiliations' %}active{% endif %}" href="{% url 'hospital:affiliations' %}">{% icon 'link' 19 %} Affiliation Requests</a>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="side-link" type="submit">{% icon 'logout' 19 %} Logout</button></form>
+</nav>

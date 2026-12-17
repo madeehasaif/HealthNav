@@ -1,0 +1,11 @@
+{% extends 'base.html' %}{% load hn %}
+{% block title %}Doctor Registration — HealthNav{% endblock %}
+{% block content %}
+<div class="auth-bg"><div class="container"><div class="auth-card" style="max-width:860px">
+  <div class="auth-head"><span class="tone-ic tone-purple">{% icon 'stethoscope' 26 %}</span><div><h2 style="text-align:left;margin:0">Register as a doctor</h2><div class="muted small">Choose an approved hospital. Your request goes to that hospital for approval.</div></div></div>
+  {% if not form.fields.hospital.queryset.exists %}<div class="alert info" style="margin-bottom:14px">{% icon 'clock' 18 %}<span>No hospitals have been approved yet, so you can’t register right now. Please check back soon.</span></div>{% endif %}
+  <form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}{% include 'partials/form.html' %}
+    <datalist id="specializations">{% for s in specializations %}<option value="{{ s }}">{% endfor %}</datalist>
+    <div class="form-actions"><button class="btn btn-primary" type="submit" style="background:var(--purple)">Send registration request</button><a class="btn btn-ghost" href="{% url 'doctor:login' %}">I already have an account</a></div></form>
+</div></div></div>
+{% endblock %}

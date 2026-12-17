@@ -1,0 +1,10 @@
+{% load hn %}{% if user.is_authenticated and user.role == 'PATIENT' %}
+<form method="post" action="{{ action }}" class="inline-box">{% csrf_token %}
+  <strong>{% if my_review %}Update your review{% else %}Write a review{% endif %}</strong>
+  <div class="star-input mt" role="radiogroup" aria-label="Rating">
+    {% for v in "54321" %}<input type="radio" name="rating" id="star{{ v }}" value="{{ v }}" {% if my_review.rating|stringformat:'s' == v %}checked{% endif %} required><label for="star{{ v }}" title="{{ v }} star{{ v|pluralize }}">★</label>{% endfor %}
+  </div>
+  <textarea class="input mt" name="comment" rows="3" maxlength="1000" placeholder="Share your experience (optional)">{{ my_review.comment }}</textarea>
+  <div class="form-actions"><button class="btn btn-primary btn-sm" type="submit">{% if my_review %}Update review{% else %}Submit review{% endif %}</button></div>
+</form>
+{% elif not user.is_authenticated %}<div class="inline-box small">Only patients can leave reviews. <a href="{% url 'patient:login' %}?next={{ request.path }}">Log in</a> or <a href="{% url 'patient:register' %}">create a patient account</a>.</div>{% endif %}

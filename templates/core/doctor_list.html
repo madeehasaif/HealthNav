@@ -1,0 +1,19 @@
+{% extends layout_base %}{% load static hn %}
+{% block title %}Doctors — HealthNav{% endblock %}
+{% block content %}
+<div class="{% if layout_base == 'base.html' %}container public-main{% endif %}">
+<div class="page-head"><h1>Doctors</h1><p>Find specialists approved by their hospitals.</p></div>
+<form class="filters" method="get">
+  <div class="input-icon grow2" style="flex:2;min-width:220px">{% icon 'search' 18 %}<input class="input" type="search" name="q" value="{{ q }}" placeholder="Doctor name, treatment or condition" aria-label="Search doctors"></div>
+  <select class="input" name="specialization" aria-label="Specialization"><option value="">All specializations</option>{% for s in specializations %}<option value="{{ s }}" {% if s == spec %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+  <select class="input" name="city" aria-label="City"><option value="">All cities</option>{% for c in cities %}<option value="{{ c }}" {% if c == city %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <select class="input" name="hospital" aria-label="Hospital"><option value="">All hospitals</option>{% for h in hospitals %}<option value="{{ h.pk }}" {% if h.pk|stringformat:'s' == hosp %}selected{% endif %}>{{ h.name }}</option>{% endfor %}</select>
+  <select class="input" name="sort" aria-label="Sort by"><option value="">Top rated</option><option value="experience" {% if sort == 'experience' %}selected{% endif %}>Most experienced</option><option value="fee" {% if sort == 'fee' %}selected{% endif %}>Lowest fee</option><option value="name" {% if sort == 'name' %}selected{% endif %}>Name A–Z</option></select>
+  <button class="btn btn-primary" type="submit">Search</button>
+  {% if q or spec or city or hosp or sort %}<a class="btn btn-ghost" href="{% url 'doctor_list' %}">Clear</a>{% endif %}
+</form>
+<div class="result-count">{{ page.paginator.count }} doctor{{ page.paginator.count|pluralize }} found</div>
+{% if page.object_list %}<div class="card-grid">{% for d in page %}{% include 'partials/doctor_card.html' %}{% endfor %}</div>{% include 'partials/pagination.html' %}
+{% else %}<div class="empty"><strong>No doctors match your search</strong>Try a different specialization or clear the filters.</div>{% endif %}
+</div>
+{% endblock %}

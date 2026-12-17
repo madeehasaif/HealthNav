@@ -1,0 +1,14 @@
+{% extends 'dashboard_base.html' %}{% load hn %}
+{% block title %}Doctors — HealthNav{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Doctors</h1><p>Doctors you have approved. Set their department and fee, or deactivate them so patients no longer see them at your hospital.</p></div>
+<div class="card">{% if rows %}<div class="table-wrap"><table class="table"><thead><tr><th>Doctor</th><th>Specialization</th><th>Status</th><th>Department</th><th>Consultation fee (₹)</th><th></th></tr></thead><tbody>
+{% for a in rows %}<tr {% if a.operational_status != 'ACTIVE' %}style="background:#fafbfd"{% endif %}>
+  <td><form id="aff-{{ a.pk }}" method="post" action="{% url 'hospital:doctor_update' a.pk %}">{% csrf_token %}</form><strong>Dr. {{ a.doctor.name }}</strong><div class="muted small">{{ a.doctor.qualifications }} · {{ a.doctor.experience_years }} yrs</div></td><td>{{ a.doctor.specialization }}</td>
+  <td><span class="pill {% if a.operational_status == 'ACTIVE' %}green{% else %}red{% endif %}">{{ a.get_operational_status_display }}</span></td>
+  <td>{{ a.form.department }}</td><td style="width:150px">{{ a.form.consultation_fee }}</td>
+  <td><div class="actions"><button class="btn btn-primary btn-sm" type="submit" form="aff-{{ a.pk }}">Save</button>
+    {% if a.operational_status == 'ACTIVE' %}<a class="btn btn-danger btn-sm" href="{% url 'hospital:doctor_deactivate' a.pk %}">Deactivate</a>
+    {% else %}<a class="btn btn-green btn-sm" href="{% url 'hospital:doctor_reactivate' a.pk %}">Reactivate</a>{% endif %}</div></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="empty"><strong>No approved doctors yet</strong>Approve requests under <a href="{% url 'hospital:affiliations' %}">Affiliation Requests</a>.</div>{% endif %}</div>
+{% endblock %}

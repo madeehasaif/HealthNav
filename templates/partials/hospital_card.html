@@ -1,0 +1,11 @@
+{% load static hn %}<article class="hosp-card">
+  <img class="photo" src="{% static h.pk|hospital_image %}" alt="" loading="lazy">
+  <div class="body">
+    <h3>{{ h.name }}</h3>
+    <div class="row small"><span class="rating-chip">{% icon 'star' 15 'star on' %} {{ h.avg_rating|rating1 }}</span>
+      <span class="muted">({{ h.review_count }} review{{ h.review_count|pluralize }})</span></div>
+    <div class="muted small row" style="gap:5px">{% icon 'pin' 15 %} {{ h.city }}, {{ h.state }}</div>
+    {% if h.emergency_services %}<div class="tags"><span class="tag green">24x7 Emergency</span></div>{% endif %}
+    <a class="btn btn-primary btn-sm btn-square btn-block" href="{% url 'hospital_detail' h.pk %}" style="margin-top:8px">View Details {% icon 'arrow' 15 %}</a>
+  </div>
+</article>
